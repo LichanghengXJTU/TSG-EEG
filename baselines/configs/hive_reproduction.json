@@ -1,0 +1,13 @@
+{
+  "paths_file": "../paths.example.json",
+  "root": "${OUTPUT_ROOT}/hive_reproduction",
+  "data_root": "${DATA_ROOT}/hive_reproduction/prepared",
+  "input_manifest": "../../assets/hive_reproduction_data.json",
+  "source_dir": "${SOURCE_ROOT}/hive",
+  "clip_source": "${SOURCE_ROOT}/clip",
+  "prior": "${ASSET_ROOT}/priors/hive_h14",
+  "turbo": "${ASSET_ROOT}/models/sdxl-turbo",
+  "gt_root": "${DATA_ROOT}/images/official",
+  "eval_cache_json": "${ASSET_ROOT}/evaluation/cache.json",
+  "asset_manifest": "../../assets/reconstruction.json"
+}

@@ -1,0 +1,19 @@
+N_OFFICIAL = 200
+EEGIT_COMMIT = "dc402f9b4d52478842a67ba6adfb119f315f5e0e"
+
+EEGIT_MAIN_SHA256 = "82cff7b9ae9e3623554d71c3a52f29c87057adc2c6d9d089d4ff33e8bcc53e6b"
+
+EEGIT_FILE_SHA256 = {
+    "main.py": "82cff7b9ae9e3623554d71c3a52f29c87057adc2c6d9d089d4ff33e8bcc53e6b",
+    "base/utils.py": "8e008c443d8dc2f3d78a7994a66edca7663c7a01da8288d79689245db514bc93",
+    "base/eeg_backbone.py": "e1f4ba1c753621954badd97fdc46e3f2ca9d48217dc202b3da682d797f53c0de",
+    "base/data_eeg.py": "3b175b15d6262f852a3822d75986f88b8d877a2a4954ea4058903a23ab47d368"
+}
+
+NEUROBRIDGE_COMMIT = "4f59fbb9597dbc1a0a9276a984f4f4c8b43ae7d6"
+
+NEUROBRIDGE_FILE_SHA256 = {
+    "module/util.py": "8733c4adf31dcce13e7634ff44b1f2959e33bb925d471c69cfec054c529d8462",
+    "module/loss.py": "fd07827c3bb7bc384ed913cb9d8bd9aa8c7e79da58bda054b85b840956588984",
+    "train.py": "3c5986974ed3849d3ae027838424193222c984783a65739b55ec6da049f003d7",
+}

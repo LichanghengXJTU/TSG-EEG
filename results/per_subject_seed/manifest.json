@@ -1,0 +1,31 @@
+{
+  "schema": "tsgeeg-reference-1",
+  "description": "Retained numeric experiment results; these files are evidence for aggregation checks, not new local training runs.",
+  "files": {
+    "grid_ablation_cells.csv": {
+      "sha256": "cfef044814be3f4766f0dc4cef078c06833d220822ee7080b49d1e2f228151d0",
+      "rows": 1500,
+      "role": "All 3/4/5/6/10 grids; parameters transferred from the 5x5 selection."
+    },
+    "reconstruction_cells.csv": {
+      "sha256": "42af09718f6bed3636c90eb5d335d970ed246a57a4135042a608444ddc8e7a95",
+      "rows": 1550,
+      "role": "Ten unified routes with three EEG aggregation modes plus independent HIVE reproduction mean80."
+    },
+    "reconstruction_mean80.csv": {
+      "sha256": "19d33deea7f68ce5cc514f52497a50e40d0998fdb65d8bf4d59196109987d538",
+      "rows": 6,
+      "role": "Final six-method, ten-subject mean80 table."
+    },
+    "retrieval_baseline_cells.csv": {
+      "sha256": "a493915577957cc3f405265eb6b362cd7a492bb8e921e7c357d6cc78fbb583ce",
+      "rows": 1200,
+      "role": "Four actual HIVE/ViEEG variants; six separately reported selection/split protocols. NB Top10 and MRR are unavailable and remain blank."
+    },
+    "retrieval_tsg_eeg_cells.csv": {
+      "sha256": "6134aee60987a4fc504c8223083066b150dae48c8d54fde59462ab8399cb27b0",
+      "rows": 300,
+      "role": "Primary 5x5 TSG-EEG results; six separately reported selection/split protocols."
+    }
+  }
+}

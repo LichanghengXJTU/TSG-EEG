@@ -1,0 +1,12 @@
+{
+  "paths_file": "../paths.example.json",
+  "root": "${OUTPUT_ROOT}/reconstruction",
+  "data_root": "${DATA_ROOT}/reconstruction/prepared",
+  "asset_manifest": "../../assets/reconstruction.json",
+  "sources": {
+    "hive": "${SOURCE_ROOT}/hive",
+    "vieeg": "${SOURCE_ROOT}/vieeg",
+    "clip": "${SOURCE_ROOT}/clip"
+  },
+  "selected": "../selected/reconstruction_sub08.json"
+}

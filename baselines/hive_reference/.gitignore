@@ -1,0 +1,9 @@
+.vscode
+.DS_Store
+**/.DS_Store
+.cache/
+__pycache__/
+**/__pycache__/
+logs/
+*.resolved*.yaml
+swanlog/

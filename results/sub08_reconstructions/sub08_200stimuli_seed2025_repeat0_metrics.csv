@@ -1,0 +1,1 @@
+stimulus_index,stimulus_id,method,eval_pixcorr,eval_ssim,eval_alex2,eval_alex5,eval_inception,eval_clip,eval_effnet,eval_swav,clip_200way_top1,clip_200way_top5,clip_200way_mrr,clip_200way_mean_rank

@@ -1,0 +1,516 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\ifCLASSOPTIONcompsoc
+  \usepackage[nocompress]{cite}
+\else
+  \usepackage{cite}
+\fi
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array}
+\usepackage[table]{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Temporal-Semantic Granularity Alignment for EEG-to-Image Retrieval and Reconstruction},
+  pdfauthor={Enhui Li}
+}
+
+\definecolor{rowhi}{HTML}{EEF2F6}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\second}[1]{\underline{#1}}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\begin{document}
+
+\title{Temporal-Semantic Granularity Alignment for EEG-to-Image Retrieval and Reconstruction}
+
+\author{Enhui~Li}
+
+\markboth{MANUSCRIPT FOR FUTURE SUBMISSION}%
+{LI: TEMPORAL-SEMANTIC GRANULARITY ALIGNMENT FOR EEG-TO-IMAGE RETRIEVAL AND RECONSTRUCTION}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Decoding perceived natural images from non-invasive electroencephalography (EEG) requires bridging noisy, millisecond-resolved neural time series with structured visual representations across both zero-shot retrieval and image reconstruction tasks. Most existing EEG-to-image frameworks compress the post-stimulus EEG recording into a single global embedding or align brain activity against static multi-encoder visual summaries, overlooking how human visual perception unfolds sequentially across cortical hierarchy from early low-level structural analysis to late high-level semantic integration. In this paper, we propose Temporal-Semantic Granularity Contrastive Learning (TSG-EEG), a unified framework that aligns sequential EEG time windows with intermediate representational depths of a frozen vision transformer. By forming an unrestricted grid of time-depth correspondence cells, TSG-EEG captures fine-grained structural and semantic cues across the post-onset trajectory. A three-component importance posterior combines a global correspondence prior, sample-specific EEG evidence, and a cross-subject gallery-conditioned calibration module that activates during leave-one-subject-out transfer while naturally reducing to unity in within-subject decoding. To support test-time image reconstruction where no visual input is available, TSG-EEG predicts an image-free time-depth cell tensor, decodes depth-specific visual representations weighted by the EEG-only posterior, and aligns the resulting conditioning vector to a frozen diffusion prior via joint contrastive and coordinate regression objectives. Evaluated on THINGS-EEG2 across ten subjects, TSG-EEG reaches 91.0\% Top-1 within-subject retrieval accuracy and 19.3\% calibrated cross-subject Top-1 accuracy, while surpassing both paper and released versions of HIVE and ViEEG across low-level and semantic reconstruction metrics. Extensive ablations on grid granularity and training losses further validate the emergent shallow-to-deep neural-visual alignment.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Brain-computer interfaces, contrastive learning, electroencephalography (EEG), hierarchical visual representation, image reconstruction, visual decoding.
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\IEEEraisesectionheading{\section{Introduction}\label{sec:introduction}}
+\IEEEPARstart{D}{ecoding} perceived visual stimuli from non-invasive brain recordings is a central problem in computational neuroscience and brain-computer interfaces (BCIs)~\cite{palazzo2021decoding,du2023decoding,song2024decoding}. Compared with functional magnetic resonance imaging (fMRI), electroencephalography (EEG) offers millisecond temporal resolution, low hardware cost, and wearable portability, making it uniquely suited for tracking the rapid dynamics of everyday visual perception~\cite{gifford2022large,li2024visual}. Modern EEG-to-image decoding centers on two complementary zero-shot tasks over unseen object concepts: \emph{image retrieval}, where the decoder ranks a candidate image gallery given a recorded EEG trial, and \emph{image reconstruction}, where a generative model synthesizes a plausible visual depiction from EEG signals alone~\cite{li2024visual,zheng2026learning,liu2026vieeg}.
+
+Despite substantial progress driven by contrastive vision-language pretraining~\cite{radford2021learning,cherti2023reproducible} and latent diffusion priors~\cite{bai2024dreamdiffusion,sauer2024adversarial}, existing EEG-to-image architectures exhibit a fundamental mismatch between how neural signals and visual features are paired. Standard alignment pipelines—such as NICE~\cite{song2024decoding}, ATM~\cite{li2024visual}, MB2C~\cite{wei2024mb2c}, and UBP~\cite{wu2025bridging}—encode the entire post-stimulus EEG epoch into a single global vector and match it against the final semantic embedding of a vision backbone. Even recent multi-view or multi-encoder systems do not resolve this temporal-hierarchical correspondence: HIVE~\cite{zheng2026learning} fuses complementary global semantic and variational autoencoder (VAE) features into a static target vector matched against a flattened EEG embedding, whereas ViEEG~\cite{liu2026vieeg} decomposes stimuli into contour, foreground, and contextual views without aligning sequential EEG time intervals to progressive depths of visual feature extraction. Consequently, transient early structural signals and sustained late semantic signals are collapsed together before cross-modal comparison, discarding fine-grained correspondence cues.
+
+Neuroscience evidence indicates that human visual object recognition is not instantaneous; instead, visual information propagates through a cascade of cortical areas—from primary and extrastriate visual cortices (V1--V4) to inferior temporal (IT) cortex—each serving progressively more invariant representational roles~\cite{thorpe1996speed,dicarlo2012how,cichy2014resolving}. Because scalp EEG directly records the temporal evolution of this cortical cascade, consecutive post-onset time segments naturally carry evolving information from shallow retinotopic geometry to deep object semantics, accompanied by recurrent feedback~\cite{cichy2016comparison,kietzmann2019recurrence}. Conversely, successive residual blocks of a pretrained vision transformer such as CLIP~\cite{radford2021learning} offer an operational proxy for shallow-to-deep visual representations of a static image. Explicitly pairing temporal EEG segments with multi-depth CLIP representations can therefore expose richer structural and semantic details than global single-vector alignment, provided that an adaptive readout can weight informative time-depth combinations for each query.
+
+Evaluating such a correspondence mechanism requires addressing two distinct generalization settings established in visual EEG decoding~\cite{song2024decoding,li2024visual}: \emph{within-subject} evaluation, where a model is trained and tested on disjoint image concepts recorded from the same participant, and \emph{leave-one-subject-out} (LOSO) evaluation, where a model trained on multiple source participants is transferred directly to a held-out unseen participant without supervised target-subject training. While within-subject decoding relies on stable participant-specific spatiotemporal patterns, LOSO transfer introduces inter-individual anatomical and signal-distribution shifts that alter which time-depth combinations remain reliable on a new participant~\cite{huang2026sattc}. Designing a unified posterior readout that handles cross-subject shift in LOSO while cleanly degenerating to a normalized participant-specific weighting in within-subject decoding is thus essential. Extending this paradigm to image reconstruction poses an additional structural challenge: because no candidate image enters the model at test time, direct EEG-image interaction matrices cannot be evaluated during synthesis, necessitating a self-contained EEG prediction pathway trained against a generative prior.
+
+Motivated by these principles, we propose \textbf{TSG-EEG} (\emph{Temporal-Semantic Granularity Contrastive Learning}), a unified framework for EEG-to-image retrieval and reconstruction. As illustrated in Fig.~\ref{fig:architecture}, TSG-EEG partitions the post-onset EEG signal into disjoint local temporal windows and extracts intermediate spatial representations across multiple depths of a frozen CLIP ViT-H/14 encoder~\cite{cherti2023reproducible}, forming an unrestricted $N\times N$ grid of time-depth correspondence cells. For retrieval, TSG-EEG aggregates cell similarities through a three-part importance posterior comprising a global correspondence prior, sample-specific EEG evidence, and a LOSO-specific candidate-gallery correction head whose multiplicative factor naturally reduces to unity in within-subject evaluation. For reconstruction, TSG-EEG replaces pairwise EEG-image matching with an image-free predicted $U$-interaction grid and depth-specific linear decoders ($R$-pathway), routing multi-depth predictions via the EEG-only posterior into the conditioning space of a shared frozen HIVE diffusion prior~\cite{zheng2026learning} under joint condition InfoNCE, auxiliary cell InfoNCE, and coordinate mean-squared-error (MSE) supervision.
+
+Our main contributions are summarized as follows:
+\begin{itemize}
+  \item We formulate EEG-to-image alignment over an unrestricted temporal-depth interaction grid pairing local post-onset EEG windows with multi-depth CLIP spatial features, paired with a three-part importance posterior that unifies within-subject decoding and out-of-fold cross-subject LOSO calibration.
+  \item We extend temporal-depth granularity modeling to test-time image-free reconstruction via a predicted $U$-interaction grid, depth-wise $R$-decoders, and a tri-objective training scheme that aligns both directional rankings and unnormalized conditioning coordinates on a shared generative prior.
+  \item Across all ten participants of THINGS-EEG2~\cite{gifford2022large}, TSG-EEG outperforms both paper and released versions of HIVE~\cite{zheng2026learning} and ViEEG~\cite{liu2026vieeg} in within-subject retrieval (91.0\% Top-1, +13.7 percentage points over HIVE-Release), calibrated LOSO retrieval (19.3\% Top-1), and reconstruction quality (9 of 10 metrics on the ten-subject mean and all 10 metrics on Subject~8), supported by grid-granularity posterior heatmaps ($6\times6$ reaching 92.9\% within-subject Top-1) and per-stimulus quantitative diagnostics.
+\end{itemize}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_architecture_main.pdf}
+  \caption{Overview of the proposed TSG-EEG framework (flame and snowflake badges denote trainable and frozen modules, respectively). \textbf{(a) Retrieval pipeline:} Disjoint post-onset EEG windows are encoded into cell features $\mathbf{u}$ to match five intermediate CLIP ViT-H/14 depths ($\mathbf{w}_1,\dots,\mathbf{w}_5$) over the $5\times5$ correspondence grid $\mathbf{C}$ (green), while detached $\operatorname{sg}(\mathbf{u})$ builds EEG evidence $\boldsymbol{\Lambda}$ alongside global prior $\boldsymbol{\pi}$ for base posterior $\mathbf{P}^0$. In LOSO transfer ($K_{\mathrm{src}}>1$), the dashed LOSO head queries unordered candidate correspondences $\gamma\mathbf{C}$ from cell tokens $\mathbf{z}$ ($\mathbf{u}, \mathbf{P}^0$) via gallery cross-attention and cell self-attention to output residual $h$ into $\mathbf{P}$, whereas within-subject decoding ($K_{\mathrm{src}}=1$) uses $\mathbf{P}=\mathbf{P}^0$. \textbf{(b) Reconstruction training pipeline:} From EEG alone, TSG-EEG predicts $5\times5$ cells $\mathbf{U}$ (blue), computes $\mathbf{P}^0$ from $\operatorname{sg}(\mathbf{u})$, decodes $\mathbf{d}_1,\dots,\mathbf{d}_5$ via $R_\ell$, and projects EEG condition $\mathbf{z}^b$, jointly supervised by Cell NCE against five-depth CLIP targets $\mathbf{y}_1,\dots,\mathbf{y}_5$ and Condition NCE/MSE against image condition $\mathbf{z}^I$ from the frozen HIVE prior (dashed arrows).}
+  \label{fig:architecture}
+\end{figure*}
+
+\section{Methods}\label{sec:methods}
+We first present the TSG-EEG retrieval architecture—covering its temporal-depth interaction cells and three-component importance posterior—and then build the image-free reconstruction model and training procedures directly upon this foundation (Fig.~\ref{fig:architecture}).
+
+\subsection{Temporal-Depth Interaction Grid for Retrieval}\label{sec:methods_interactions}
+Let $\mathbf{X}_{si} \in \mathbb{R}^{63 \times 250}$ denote the preprocessed 63-channel EEG recording of subject $s$ evoked by stimulus $i$ over the $1,000\text{ ms}$ post-onset interval sampled at $250\text{ Hz}$ ($4\text{ ms}$ spacing, latencies $0$ to $996\text{ ms}$), and let $\mathcal{G} = \{I_j\}_{j=1}^{M}$ denote an unordered candidate image gallery ($M=200$ at evaluation). Rather than pooling $\mathbf{X}_{si}$ across the full second, our default $N\times N$ ($N=5$) configuration partitions the 250 time samples into $N$ non-overlapping windows $\mathcal{I}_q = \{50q, \dots, 50(q+1)-1\}$ for $q \in \{0, \dots, 4\}$, corresponding to $[0, 196]$, $[200, 396]$, $[400, 596]$, $[600, 796]$, and $[800, 996]\text{ ms}$. Each local segment $\mathbf{X}_{siq} = \mathbf{X}_{si}[:, \mathcal{I}_q] \in \mathbb{R}^{63 \times 50}$ is processed independently by a weight-shared segment encoder $F_\theta$ so no convolutional or attention receptive field crosses window boundaries. At sample index $t \in \mathcal{I}_q$, a bias-free linear projection $\mathbf{W}_{\mathrm{ch}} \in \mathbb{R}^{256 \times 63}$ maps spatial channels to $256$-dimensional tokens enriched with a log-spaced sinusoidal latency code $\boldsymbol{\phi}(4t) \in \mathbb{R}^{256}$ (128 periods spanning $8$ to $2,000\text{ ms}$, scaled by a learnable gain $g_{\mathrm{lat}}$) and a learnable window identity vector $\mathbf{d}_q^{\mathrm{win}} \in \mathbb{R}^{256}$. Three residual depthwise temporal convolution blocks (kernel size $7$, dilations $1, 2, 4$, LayerNorm, and gated linear units expanding $256 \to 512 \to 256$) extract local temporal motifs, followed by four-head query attention pooling with a window-specific learned query $\mathbf{r}_q^{\mathrm{pool}} \in \mathbb{R}^{256}$ to yield the window embedding $\mathbf{e}_{siq} = F_\theta(\mathbf{X}_{siq}; q, \mathcal{I}_q) \in \mathbb{R}^{256}$.
+
+On the visual side, TSG-EEG extracts multi-depth features from a single frozen OpenCLIP ViT-H/14 vision tower~\cite{cherti2023reproducible} ($32$ residual blocks, width $1,280$, $16\times16$ spatial patch tokens). A single forward pass of image $I_j$ records intermediate patch-token activations at $N=5$ depths $d_\ell \in \{6, 11, 16, 24, 32\}$ ($\ell \in \{0, \dots, 4\}$), discarding the global class token to preserve spatial layout. Each $16\times16\times1280$ patch grid is spatially average-pooled over non-overlapping $4\times4$ regions into a $4\times4\times1280$ tensor, flattened to $\mathbf{f}_{j\ell} \in \mathbb{R}^{20480}$, projected to $256$ dimensions via a depth-specific principal component analysis (PCA) matrix $\mathbf{R}_\ell \in \mathbb{R}^{256 \times 20480}$ fitted strictly on training images (without singular-value whitening), and $\ell_2$-normalized into $\mathbf{v}_{j\ell} \in \mathbb{R}^{256}$.
+
+To compare every EEG temporal window $q$ against every visual depth $\ell$, TSG-EEG applies bias-free linear window adapters $\mathbf{A}_q \in \mathbb{R}^{256 \times 256}$, EEG depth adapters $\mathbf{L}_\ell \in \mathbb{R}^{256 \times 256}$, and visual depth adapters $\mathbf{V}_\ell \in \mathbb{R}^{256 \times 256}$:
+\begin{equation}\label{eq:cells}
+  \mathbf{u}_{siq\ell}\!=\!\frac{\mathbf{L}_\ell \mathbf{A}_q \mathbf{e}_{siq}}{\lVert \mathbf{L}_\ell \mathbf{A}_q \mathbf{e}_{siq} \rVert_2},\;
+  \mathbf{w}_{j\ell}\!=\!\frac{\mathbf{V}_\ell \mathbf{v}_{j\ell}}{\lVert \mathbf{V}_\ell \mathbf{v}_{j\ell} \rVert_2},\;
+  C_{sijq\ell}\!=\!\mathbf{u}_{siq\ell}^{\top} \mathbf{w}_{j\ell}.
+\end{equation}
+Indexing flattened time-depth pairs by $a = Nq + \ell \in \{1, \dots, N^2\}$ ($N^2=25$), the correspondence tensor $C_{sija}$ contains all pairwise cosine similarities without restricting alignment to a rigid diagonal or monotonic path, allowing progressive, distributed, and recurrent patterns to emerge from data.
+
+\subsection{Three-Component Importance Posterior}\label{sec:methods_posterior}
+Not all $N^2$ time-depth cells carry equal signal across latencies or trials. TSG-EEG first constructs a gallery-free base importance distribution $\mathbf{P}^0_{si} \in \Delta^{N^2-1}$ by combining two complementary terms: a learnable global correspondence prior $\boldsymbol{\pi} = \operatorname{softmax}(\mathbf{b})$ parameterized by cell logits $\mathbf{b} \in \mathbb{R}^{N^2}$ that captures dataset-wide preferences across time-depth pairs, and a sample-specific EEG evidence factor $\Lambda_{sia} = \exp\!\big(\mathbf{r}_{\ell(a)}^{\top} \sg(\mathbf{u}_{sia})\big)$ parameterized by depth-specific vectors $\mathbf{r}_\ell \in \mathbb{R}^{256}$ (where $\sg(\cdot)$ denotes stop-gradient so evidence learning does not distort representation geometry), which adapts cell weights dynamically when single-stimulus signal quality shifts across windows:
+\begin{equation}\label{eq:base_posterior}
+  \pi_a = \frac{e^{b_a}}{\sum_{c=1}^{N^2} e^{b_c}}, \quad
+  P^0_{sia} = \frac{\pi_a \exp\!\big(\mathbf{r}_{\ell(a)}^{\top} \sg(\mathbf{u}_{sia})\big)}{\sum_{c=1}^{N^2} \pi_c \exp\!\big(\mathbf{r}_{\ell(c)}^{\top} \sg(\mathbf{u}_{sic})\big)}.
+\end{equation}
+
+While $P^0_{sia}$ suffices when training and testing on the same participant, cross-subject LOSO transfer ($K_{\mathrm{src}} > 1$ source training subjects) introduces inter-subject latency and SNR shifts on the unseen target subject. We therefore introduce a third component dedicated exclusively to LOSO: a label-free correction head $h_{sia}(\mathbf{X}_{si}; \mathcal{G})$ that inspects canonicalized cell embeddings $\mathbf{z}_{sia} = \sqrt{256}\,\mathbf{V}_{\ell(a)}^{\top}\mathbf{u}_{sia} / \norm{\mathbf{V}_{\ell(a)}}_F$ alongside unordered candidate-gallery similarity vectors $\gamma \mathbf{C}_{sij\cdot} \in \mathbb{R}^{N^2}$ via four-head pre-norm cross-attention, a single Transformer encoder layer over the $N^2$ cells, and a zero-initialized scalar readout, yielding the unified posterior:
+\begin{equation}\label{eq:full_posterior}
+  P_{sia} = \frac{P^0_{sia} \exp\!\big(\eta\,\mathbb{I}[K_{\mathrm{src}} > 1]\,h_{sia}(\mathbf{X}_{si}; \mathcal{G})\big)}{\sum_{c=1}^{N^2} P^0_{sic} \exp\!\big(\eta\,\mathbb{I}[K_{\mathrm{src}} > 1]\,h_{sic}(\mathbf{X}_{si}; \mathcal{G})\big)}.
+\end{equation}
+Here $\eta \ge 0$ controls correction strength and $\mathbb{I}[K_{\mathrm{src}} > 1]$ is the multi-subject indicator. Crucially, the third factor is active only in LOSO ($K_{\mathrm{src}} = 9$), where cross-attention over candidate similarity dispersion detects which cells remain discriminative on an unseen subject without knowing the ground-truth match or depending on candidate ordering. In within-subject decoding ($K_{\mathrm{src}} = 1$), $\mathbb{I}[K_{\mathrm{src}} > 1] = 0$ forces $\exp(0) = 1$ for every cell $a$, so the third component vanishes to unity and $P_{sia} \equiv P^0_{sia}$ remains automatically normalized over $\Delta^{N^2-1}$ without instantiating the correction head. Given $P_{sia}$ and a learnable temperature scale $\gamma = \operatorname{clamp}(e^g, 1, 100)$ initialized at $1/0.07$, the retrieval score against candidate $j$ is the posterior-weighted expectation:
+\begin{equation}\label{eq:retrieval_score}
+  S_{sij} = \gamma \sum_{a=1}^{N^2} P_{sia} C_{sija}
+  = \gamma \sum_{\ell=0}^{N-1} \left\langle \sum_{q=0}^{N-1} P_{siq\ell}\mathbf{u}_{siq\ell},\, \mathbf{w}_{j\ell} \right\rangle.
+\end{equation}
+
+\subsection{Image-Free Interaction and Conditioning for Reconstruction}\label{sec:methods_recon}
+Extending TSG-EEG to within-subject image reconstruction requires resolving a structural asymmetry between retrieval and synthesis: at test time, no target image, visual feature bank, or candidate gallery is available, so pairwise cosine cells $C_{sijq\ell} = \mathbf{u}_{siq\ell}^{\top}\mathbf{w}_{j\ell}$ cannot be formed. As shown in Fig.~\ref{fig:architecture}(b), TSG-EEG instead constructs an image-free $5\times5$ tensor of \emph{predicted interaction cells} $\mathbf{U}$ directly from the five window embeddings $\mathbf{e}_{iq} \in \mathbb{R}^{256}$ via learnable window adapters $\mathbf{A}_q$ and depth-relation adapters $\mathbf{B}_\ell \in \mathbb{R}^{256 \times 256}$, followed by depth-specific linear prediction heads $\mathbf{R}_\ell \in \mathbb{R}^{256 \times 256}$ ($R$-pathway):
+\begin{equation}\label{eq:recon_cells}
+  \mathbf{u}_{iq\ell} = \frac{\mathbf{B}_\ell \mathbf{A}_q \mathbf{e}_{iq}}{\norm{\mathbf{B}_\ell \mathbf{A}_q \mathbf{e}_{iq}}_2}, \qquad
+  \mathbf{r}_{iq\ell} = \mathbf{R}_\ell \mathbf{u}_{iq\ell} \in \mathbb{R}^{256}.
+\end{equation}
+Because within-subject reconstruction involves a single participant ($K_{\mathrm{src}}=1$) and has no candidate gallery, cell routing relies directly on the EEG-only base posterior $P^0_{iq\ell} = \operatorname{softmax}_{q,\ell}\!\big(a_{q\ell} + \langle \sg(\mathbf{u}_{iq\ell}), \mathbf{v}_\ell \rangle\big)$ over all $25$ cells ($\sum_{q,\ell} P^0_{iq\ell} = 1$). Aggregating across time windows produces five depth-resolved visual predictions $\mathbf{d}_{i\ell}$, which are concatenated and mapped into the $1,024$-dimensional conditioning space of a generative diffusion prior via a linear projection and LayerNorm ($\operatorname{LN}$):
+\begin{equation}\label{eq:recon_condition}
+\begin{aligned}
+  \mathbf{d}_{i\ell} &= 5 \sum_{q=0}^{4} P^0_{iq\ell} \mathbf{r}_{iq\ell}, \\
+  \mathbf{z}_i^b &= \operatorname{LN}\!\Big(\mathbf{W}_{\mathrm{cond}}\big[\mathbf{d}_{i0}; \dots; \mathbf{d}_{i4}\big] + \mathbf{b}_{\mathrm{cond}}\Big) \in \mathbb{R}^{1024},
+\end{aligned}
+\end{equation}
+where the factor $5$ ensures that $\mathbf{d}_{i\ell}$ equals the simple average across windows under uniform initialization ($P^0_{iq\ell} = 1/25$).
+
+To evaluate EEG representation and condition-prediction capability on identical generative footing against existing baselines, TSG-EEG aligns $\mathbf{z}_i^b$ to the target condition $\mathbf{z}_i^I \in \mathbb{R}^{1024}$ produced by the frozen released HIVE-H14 Fusion Prior~\cite{zheng2026learning} (indicated by the dashed connection in Fig.~\ref{fig:architecture}(b)). Training optimizes three complementary losses over batches of $B$ unique-concept pairs. First, \emph{Condition NCE} applies symmetric InfoNCE to normalized conditions $S^z_{ij} = \gamma_z \langle \widehat{\mathbf{z}}_i^b, \widehat{\mathbf{z}}_j^I \rangle$ to enforce image-level discriminative alignment. Second, \emph{Cell NCE} supervises the internal $U$-grid and posterior $P^0$ against unnormalized five-depth CLIP PCA targets $\mathbf{y}_{j\ell} \in \mathbb{R}^{256}$ via $S^{\mathrm{cell}}_{ij} = \gamma_c \sum_{q,\ell} P^0_{iq\ell} \langle \widehat{\mathbf{r}}_{iq\ell}, \widehat{\mathbf{y}}_{j\ell} \rangle$, preventing the $25$-cell routing path from collapsing into an unstructured MLP. Third, because cosine similarity is invariant to positive scalar rescaling ($\widehat{c\mathbf{z}_i^b} = \widehat{\mathbf{z}}_i^b$ for $c>0$) whereas the downstream diffusion adapter is sensitive to input norm and coordinate magnitude, \emph{Condition MSE} penalizes coordinate error directly on unnormalized vectors:
+\begin{equation}\label{eq:recon_loss}
+  \mathcal{L}_{\mathrm{recon}} = \mathcal{L}_{\mathrm{sym}}\!\big(\mathbf{S}^z\big) + \mathcal{L}_{\mathrm{sym}}\!\big(\mathbf{S}^{\mathrm{cell}}\big) + \frac{\alpha}{1024 B}\sum_{i=1}^{B} \norm{\mathbf{z}_i^b - \mathbf{z}_i^I}_2^2,
+\end{equation}
+where $\mathcal{L}_{\mathrm{sym}}(\mathbf{S}) = -\frac{1}{2B}\sum_{i=1}^{B}\big[\log\frac{\exp S_{ii}}{\sum_j \exp S_{ij}} + \log\frac{\exp S_{ii}}{\sum_j \exp S_{ji}}\big]$ and $\alpha \ge 0$ weights coordinate regression.
+
+\subsection{Staged Retrieval and Joint Reconstruction Training}\label{sec:methods_training}
+Retrieval training employs a balanced multi-subject symmetric InfoNCE loss over $N_{\mathrm{pan}}=200$ distinct-concept panels per step. When $K$ subjects share a panel ($K N_{\mathrm{pan}}$ EEG queries against $N_{\mathrm{pan}}$ gallery images), each image has $K$ positive EEG responses, so we balance forward query-to-image cross-entropy $\mathcal{L}_f$ and entropy-offset reverse image-to-query cross-entropy $\mathcal{L}_r$:
+\begin{equation}\label{eq:bal_nce}
+\begin{aligned}
+  \mathcal{L}_{\mathrm{bal}}(\mathbf{S}; K) &= \frac{1}{2KN_{\mathrm{pan}}}\sum_{s,i}\!\Big(\log\!\sum_{j=1}^{N_{\mathrm{pan}}} e^{S_{sij}} - S_{sii}\Big) \\
+  &\; + \frac{1}{2N_{\mathrm{pan}}}\sum_{j=1}^{N_{\mathrm{pan}}}\!\Big(\log\!\sum_{s,i} e^{S_{sij}} - \bar{S}_{jj} - \log K\Big),
+\end{aligned}
+\end{equation}
+where $\bar{S}_{jj} = \frac{1}{K}\sum_{s=1}^{K} S_{sjj}$, reducing to standard square symmetric InfoNCE when $K=1$. Using~\eqref{eq:bal_nce}, retrieval proceeds in three decoupled stages with AdamW (weight decay $0.05$) and stage-wise cosine annealing:
+\begin{enumerate}
+  \item \textbf{Stage A (Representation \& Prior Alignment, 25 epochs):} Jointly optimizes $F_\theta$, adapters $\{\mathbf{A}_q, \mathbf{L}_\ell, \mathbf{V}_\ell\}$, global prior logits $\mathbf{b}$, and scale $\gamma$ using $P_{sia}=\pi_a$ and $\mathcal{L}_{\mathrm{bal}}(\mathbf{S}^A; K_{\mathrm{src}})$ while keeping evidence vectors $\mathbf{r}_\ell=\mathbf{0}$ frozen.
+  \item \textbf{Stage B (Sample-Specific Evidence, 10 epochs):} Freezes all Stage-A parameters in evaluation mode and trains only the $5 \times 256 = 1,280$ evidence parameters $\{\mathbf{r}_\ell\}$ via the per-subject average $\frac{1}{K_{\mathrm{src}}}\sum_{s} \mathcal{L}_{\mathrm{bal}}(\mathbf{S}^B_s; 1)$. Within-subject retrieval ($K_{\mathrm{src}}=1$) terminates at Stage~B.
+  \item \textbf{Stage C (Out-of-Fold LOSO Calibration, 15 epochs):} Activated solely for LOSO ($K_{\mathrm{src}}=9$). To train the correction head $h_\psi$ to handle genuinely unseen subjects, we construct nine out-of-fold source teachers $\{T_{-s}\}_{s \in \mathcal{S}}$; each teacher $T_{-s}$ completes Stages~A and~B on the remaining eight source subjects $\mathcal{S} \setminus \{s\}$ while holding $s$ out entirely. Evaluating $s$'s training EEG on its frozen held-out teacher $T_{-s}$ provides genuine cross-subject features to optimize $\psi$ via $\frac{1}{K_{\mathrm{src}}}\sum_{s} \mathcal{L}_{\mathrm{bal}}(\mathbf{S}^{C,-s}_s(\psi); 1)$ with $\eta_{\mathrm{train}}=0.1$. At test time, target-subject EEG passes through the single nine-source Stage-A/B backbone and trained Stage-C head.
+\end{enumerate}
+
+For reconstruction, the entire EEG backbone, $U$-adapters, $R$-decoders, posterior parameters, and condition head are trained jointly end-to-end from scratch under~\eqref{eq:recon_loss} against the frozen HIVE-H14 prior. At inference (detailed in Appendix~\ref{app:recon_test}), $\mathbf{z}_i^b$ is computed from EEG alone and passed through the frozen HIVE conditioning adapter and IP-Adapter~\cite{ye2023ipadapter} into frozen SDXL-Turbo~\cite{sauer2024adversarial} ($512\times512$ resolution, four Euler ancestral steps, classifier-free guidance scale $0$, IP scale $1.0$).
+
+\section{Experiments}\label{sec:experiments}
+
+\subsection{Evaluation Regimes and Signal Preprocessing}\label{sec:exp_setup}
+All experiments are conducted on THINGS-EEG2~\cite{gifford2022large}, comprising $10$ participants ($\mathcal{U} = \{1, \dots, 10\}$), $16,540$ training images ($1,654$ object concepts $\times 10$ images, $4$ EEG repetitions per image) and $200$ zero-shot test images ($200$ disjoint object concepts $\times 1$ image, $80$ EEG repetitions per image). Let $\mathcal{D}_s^{\mathrm{train}} = \{(\mathbf{X}_{si}^{\mathrm{train}}, I_i)\}_{i=1}^{16540}$ and $\mathcal{D}_s^{\mathrm{test}} = \{(\mathbf{X}_{sj}^{\mathrm{test}}, I_j^{\mathrm{test}})\}_{j=1}^{200}$ denote the concept-disjoint partitions for participant $s$ ($\mathcal{C}^{\mathrm{train}} \cap \mathcal{C}^{\mathrm{test}} = \emptyset$). In \textbf{within-subject} evaluation, model parameters $\Theta_t$ for target participant $t \in \mathcal{U}$ are fitted on $\mathcal{D}_t^{\mathrm{train}}$ and evaluated on $\mathcal{D}_t^{\mathrm{test}}$:
+\begin{equation}\label{eq:within_loso}
+  \Theta_t^{\mathrm{within}} \leftarrow \mathcal{A}\!\left(\mathcal{D}_t^{\mathrm{train}}\right), \qquad
+  \Theta_t^{\mathrm{LOSO}} \leftarrow \mathcal{A}\!\left(\bigcup_{s \in \mathcal{U} \setminus \{t\}} \mathcal{D}_s^{\mathrm{train}}\right),
+\end{equation}
+whereas in \textbf{LOSO} evaluation, $\Theta_t^{\mathrm{LOSO}}$ is fitted strictly on the nine source participants $\mathcal{U} \setminus \{t\}$ and evaluated directly on $\mathcal{D}_t^{\mathrm{test}}$ without target-subject supervised fitting. All hyperparameters and checkpoints are selected strictly on held-out development validation splits without accessing the 200-image test set (full hyperparameter optimization details are provided in Appendix~\ref{app:protocols}), and all results average five formal random seeds ($2025$--$2029$) per participant.
+
+Signal preprocessing follows a unified 63-channel pipeline across methods: continuous $1,000\text{ Hz}$ recordings are segmented into $[-200, 1000)\text{ ms}$ epochs, baseline-corrected by subtracting the $[-200, 0]\text{ ms}$ channel mean, resampled to $250\text{ Hz}$ in the frequency domain, cropped to $[0, 1000)\text{ ms}$ ($250$ samples), whitened within each recording session via Multivariate Noise Normalization (MVNN)~\cite{guggenmos2018multivariate} using automatic Ledoit-Wolf shrinkage~\cite{ledoit2004well} estimated exclusively on training epochs (giving calibrated LOSO when target training EEG estimates that subject's whitening matrix), and averaged across the $4$ training repetitions (\texttt{mean4}) and $80$ test repetitions (\texttt{mean80}).
+
+\begin{table*}[!t]
+\centering
+\caption{200-Way Zero-Shot EEG-to-Image Retrieval Accuracy (\%) on THINGS-EEG2 Across Ten Subjects (Five-Seed Means; Bold: Best, Underline: Second-Best)}
+\label{tab:retrieval_main}
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.16}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l*{22}{c}@{}}
+\toprule
+\multirow{2}{*}{Method} & \multicolumn{2}{c}{Sub 01} & \multicolumn{2}{c}{Sub 02} & \multicolumn{2}{c}{Sub 03} & \multicolumn{2}{c}{Sub 04} & \multicolumn{2}{c}{Sub 05} & \multicolumn{2}{c}{Sub 06} & \multicolumn{2}{c}{Sub 07} & \multicolumn{2}{c}{Sub 08} & \multicolumn{2}{c}{Sub 09} & \multicolumn{2}{c}{Sub 10} & \multicolumn{2}{c}{\textbf{Avg}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11} \cmidrule(lr){12-13} \cmidrule(lr){14-15} \cmidrule(lr){16-17} \cmidrule(lr){18-19} \cmidrule(lr){20-21} \cmidrule(lr){22-23}
+ & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 \\
+\midrule
+\multicolumn{23}{c}{\textit{Within-Subject Evaluation (train and test on disjoint concepts of the same subject)}} \\
+\midrule
+HIVE-Paper~\cite{zheng2026learning} & 63.4 & 88.9 & 63.3 & 91.0 & 62.3 & 90.9 & 53.3 & 86.2 & 59.0 & 84.6 & 70.7 & 92.4 & 66.1 & 91.0 & 77.4 & 98.1 & 68.3 & 92.4 & 80.6 & 97.1 & 66.4 & 91.3 \\
+HIVE-Release~\cite{zheng2026learning} & \second{69.5} & \second{93.0} & \second{75.3} & \second{97.1} & \second{76.6} & \second{96.8} & \second{69.3} & \second{93.7} & \second{70.6} & \second{94.5} & \second{82.6} & \second{99.1} & \second{75.3} & \second{95.7} & \second{86.9} & \second{98.8} & \second{78.4} & \second{96.4} & \second{88.1} & \second{98.5} & \second{77.3} & \second{96.4} \\
+ViEEG-Paper~\cite{liu2026vieeg} & 32.0 & 69.3 & 33.1 & 65.9 & 35.9 & 72.2 & 42.5 & 78.1 & 24.8 & 59.0 & 38.5 & 73.5 & 33.6 & 70.5 & 50.8 & 82.8 & 35.6 & 70.2 & 38.1 & 75.6 & 36.5 & 71.7 \\
+ViEEG-Release~\cite{liu2026vieeg} & 30.2 & 65.5 & 33.3 & 63.9 & 31.5 & 68.8 & 41.1 & 77.6 & 26.9 & 55.7 & 34.5 & 71.3 & 29.4 & 67.3 & 45.8 & 75.1 & 34.6 & 67.6 & 35.9 & 70.9 & 34.3 & 68.4 \\
+\rowcolor{rowhi}
+\textbf{TSG-EEG (Ours)} & \best{92.8} & \best{99.7} & \best{88.5} & \best{98.8} & \best{91.0} & \best{97.9} & \best{90.2} & \best{99.7} & \best{85.0} & \best{98.4} & \best{93.1} & \best{99.5} & \best{93.1} & \best{99.6} & \best{95.6} & \best{100.0} & \best{91.7} & \best{99.3} & \best{88.5} & \best{99.2} & \best{91.0} & \best{99.2} \\
+\midrule
+\multicolumn{23}{c}{\textit{Leave-One-Subject-Out (LOSO) Evaluation (train on nine source subjects, test on held-out subject)}} \\
+\midrule
+HIVE-Paper~\cite{zheng2026learning} & 19.5 & 42.7 & 20.0 & 47.4 & 11.5 & 29.9 & 14.5 & 37.8 & 8.3 & 28.0 & 13.8 & 35.7 & 15.1 & \second{41.5} & 13.8 & 36.0 & \second{17.3} & 37.7 & 22.6 & 51.1 & 15.6 & 38.8 \\
+HIVE-Release~\cite{zheng2026learning} & \best{25.2} & \second{49.4} & \best{26.1} & \best{56.2} & 11.0 & 27.1 & \best{17.8} & \best{43.4} & \second{14.4} & \best{42.0} & 16.5 & 41.9 & \second{18.3} & 41.3 & 14.0 & 38.3 & \best{21.0} & \best{49.7} & \second{25.4} & \best{60.5} & \second{19.0} & \second{45.0} \\
+ViEEG-Paper~\cite{liu2026vieeg} & 14.5 & 41.7 & 15.9 & 43.3 & \second{12.9} & \second{36.3} & 14.0 & \second{42.6} & 12.9 & \second{36.1} & \second{18.4} & \second{43.1} & 12.3 & 36.3 & \second{15.9} & \second{39.9} & 13.8 & 38.7 & 20.5 & 47.0 & 15.1 & 40.5 \\
+ViEEG-Release~\cite{liu2026vieeg} & 15.0 & 37.7 & 18.7 & 42.0 & \best{13.4} & \best{39.1} & 15.3 & 41.0 & \best{14.9} & 35.4 & 15.4 & 39.6 & 12.2 & 34.0 & 14.4 & 39.1 & 15.3 & 37.9 & 20.7 & 48.9 & 15.5 & 39.5 \\
+\rowcolor{rowhi}
+\textbf{TSG-EEG (Ours)} & \second{22.0} & \best{50.5} & \second{23.0} & \second{52.8} & 10.5 & 27.7 & \second{17.4} & 39.5 & 10.5 & 33.3 & \best{19.8} & \best{52.6} & \best{25.9} & \best{51.9} & \best{19.4} & \best{45.8} & 16.1 & \second{42.6} & \best{28.0} & \second{60.4} & \best{19.3} & \best{45.7} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{EEG-to-Image Retrieval Performance}\label{sec:exp_retrieval}
+We compare the default $5\times5$ TSG-EEG model against both the paper-specified and official released configurations of ViEEG~\cite{liu2026vieeg} (\texttt{ViEEG-Paper} and \texttt{ViEEG-Release}, which model contour, foreground, and contextual visual branches) and HIVE~\cite{zheng2026learning} (\texttt{HIVE-Paper} and \texttt{HIVE-Release}, widely recognized as the state-of-the-art multi-encoder baseline). Table~\ref{tab:retrieval_main} reports 200-way Top-1 and Top-5 retrieval accuracies across all ten participants.
+
+In within-subject retrieval, TSG-EEG achieves the highest Top-1 and Top-5 accuracy on \emph{every single participant}, reaching a ten-subject mean of \textbf{91.0\% Top-1} ($95\%$ bootstrap CI $[89.1\%, 92.8\%]$) and \textbf{99.2\% Top-5} (with Subject~8 reaching $95.6\%$ Top-1 and $100.0\%$ Top-5). This exceeds \texttt{HIVE-Release} ($77.3\%$ / $96.4\%$) by $+13.7$ percentage points in Top-1 and $+2.8$ percentage points in Top-5, \texttt{HIVE-Paper} ($66.4\%$ / $91.3\%$) by $+24.6$ points, and both \texttt{ViEEG-Paper} ($36.5\%$ / $71.7\%$) and \texttt{ViEEG-Release} ($34.3\%$ / $68.4\%$) by over $54$ percentage points. Unlike HIVE and ViEEG—which pool temporal dynamics before matching static visual targets—preserving spatially pooled intermediate CLIP patch representations ($4\times4\times1280 \to 256$) across five latencies allows TSG-EEG to exploit fine-grained early retinotopic cues alongside later categorical representations.
+
+In calibrated LOSO retrieval, where inter-participant anatomical variability degrades direct feature transfer, TSG-EEG still attains the highest ten-subject mean performance at \textbf{19.3\% Top-1} and \textbf{45.7\% Top-5}, surpassing \texttt{HIVE-Release} ($19.0\%$ / $45.0\%$), \texttt{HIVE-Paper} ($15.6\%$ / $38.8\%$), \texttt{ViEEG-Release} ($15.5\%$ / $39.5\%$), and \texttt{ViEEG-Paper} ($15.1\%$ / $40.5\%$). Notably, TSG-EEG secures substantial gains on Subjects~6, 7, 8, and 10 (e.g., $25.9\%$ vs.\ $18.3\%$ Top-1 and $51.9\%$ vs.\ $41.3\%$ Top-5 on Subject~7; $19.4\%$ vs.\ $14.0\%$ Top-1 on Subject~8), demonstrating that out-of-fold Stage-C gallery calibration effectively adapts cell importance weights to unseen subjects.
+
+\begin{table*}[!t]
+\centering
+\caption{Quantitative EEG-to-Image Reconstruction Results Across Ten Subjects (\texttt{Mean Sub01--10}) and on \texttt{Sub08} (Five Seeds $\times$ Ten Generation Repeats; Bold: Best, Underline: Second-Best)}
+\label{tab:recon_main}
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.16}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+\multirow{2}{*}{Method} & \multicolumn{2}{c}{Low-Level} & \multicolumn{8}{c}{High-Level \& Semantic Fidelity} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-11}
+ & PixCorr $\uparrow$ & SSIM $\uparrow$ & AlexNet(2) $\uparrow$ & AlexNet(5) $\uparrow$ & Inception $\uparrow$ & CLIP $\uparrow$ & EffNet $\downarrow$ & SwAV $\downarrow$ & CLIP Rank/200 $\downarrow$ & CLIP Paired $r$ $\uparrow$ \\
+\midrule
+\multicolumn{11}{c}{\textit{Ten-Subject Average (\texttt{Sub01--10})}} \\
+\midrule
+HIVE-H14~\cite{zheng2026learning} & 0.168 & 0.285 & 0.782 & 0.867 & 0.724 & 0.791 & 0.894 & 0.584 & 42.513 & 0.597 \\
+HIVE-RN50~\cite{zheng2026learning} & 0.175 & 0.295 & 0.783 & 0.865 & 0.707 & 0.786 & 0.904 & 0.595 & 43.673 & 0.580 \\
+ViEEG-Paper~\cite{liu2026vieeg} & 0.152 & 0.283 & 0.755 & 0.864 & 0.748 & 0.806 & 0.881 & 0.587 & 39.588 & 0.593 \\
+ViEEG-Release~\cite{liu2026vieeg} & 0.152 & 0.292 & 0.751 & 0.869 & \second{0.754} & \second{0.811} & 0.884 & 0.588 & \second{38.557} & 0.593 \\
+HIVE-Repro.~\cite{zheng2026learning} & \second{0.186} & \second{0.314} & \second{0.826} & \second{0.893} & 0.742 & 0.797 & \second{0.880} & \second{0.566} & 41.310 & \best{0.604} \\
+\rowcolor{rowhi}
+\textbf{TSG-EEG (Ours)} & \best{0.187} & \best{0.339} & \best{0.834} & \best{0.905} & \best{0.759} & \best{0.815} & \best{0.872} & \best{0.557} & \best{37.835} & \second{0.603} \\
+\midrule
+\multicolumn{11}{c}{\textit{Representative Single Subject (\texttt{Sub08})}} \\
+\midrule
+HIVE-H14~\cite{zheng2026learning} & 0.201 & 0.318 & 0.825 & 0.909 & 0.773 & 0.832 & 0.864 & 0.554 & 34.406 & 0.613 \\
+HIVE-RN50~\cite{zheng2026learning} & \second{0.214} & 0.319 & 0.835 & 0.905 & 0.753 & 0.828 & 0.878 & 0.566 & 35.187 & 0.602 \\
+ViEEG-Paper~\cite{liu2026vieeg} & 0.178 & 0.293 & 0.776 & 0.891 & 0.772 & \second{0.838} & 0.860 & 0.568 & \second{33.180} & 0.602 \\
+ViEEG-Release~\cite{liu2026vieeg} & 0.178 & 0.300 & 0.769 & 0.891 & 0.778 & 0.837 & 0.864 & 0.572 & 33.389 & 0.600 \\
+HIVE-Repro.~\cite{zheng2026learning} & 0.211 & \second{0.335} & \second{0.852} & \second{0.915} & \second{0.782} & 0.820 & \second{0.854} & \second{0.544} & 36.732 & \second{0.615} \\
+\rowcolor{rowhi}
+\textbf{TSG-EEG (Ours)} & \best{0.220} & \best{0.357} & \best{0.856} & \best{0.922} & \best{0.788} & \best{0.839} & \best{0.851} & \best{0.543} & \best{33.016} & \best{0.618} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{EEG-to-Image Reconstruction Performance}\label{sec:exp_recon}
+We evaluate within-subject reconstruction across ten metrics spanning complementary visual levels, averaging five seeds $\times$ ten uncurated SDXL-Turbo samples per stimulus ($1,000$ generated images per test concept across ten subjects, without best-of selection). Low-level spatial agreement is measured by pixel-level Pearson correlation (\textbf{PixCorr}~$\uparrow$) and grayscale structural similarity (\textbf{SSIM}~$\uparrow$) at $425\times425$ resolution. High-level perceptual and semantic alignment is measured by two-way gallery identification accuracy—the fraction of $199$ test distractors beaten in feature Pearson correlation—using early and mid-level \textbf{AlexNet(2)}~$\uparrow$ and \textbf{AlexNet(5)}~$\uparrow$, pooled \textbf{Inception}-v3~$\uparrow$, and OpenAI \textbf{CLIP} ViT-L/14~$\uparrow$ image embeddings, alongside paired correlation distance $1-\rho$ on \textbf{EffNet}-B1~$\downarrow$ and self-supervised \textbf{SwAV} ResNet-50~$\downarrow$. Because two-way CLIP accuracy $A_{\mathrm{CLIP}}$ relates linearly to mean gallery rank via $\bar{r} = 200 - 199 A_{\mathrm{CLIP}}$, we also report exact 200-way \textbf{CLIP Rank/200}~$\downarrow$ and matched-pair \textbf{CLIP Paired $r$}~$\uparrow$. We compare TSG-EEG against unified 63-channel \texttt{HIVE-H14} (sharing the exact same frozen HIVE-H14 prior as TSG-EEG), \texttt{HIVE-RN50}, \texttt{ViEEG-Paper}, \texttt{ViEEG-Release}, and an independent 17-channel reproduction of the official HIVE pipeline using author feature caches (\texttt{HIVE-Repro.}).
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_sub08_reconstructions.pdf}
+  \caption{Qualitative comparison of uncurated EEG-to-image reconstructions on Subject~8 (\texttt{seed=2025, repeat=0}). The top three rows (\emph{Buggy, Cheese, Cheetah}) correspond to concepts showcased in HIVE~\cite{zheng2026learning}, while the bottom three rows (\emph{Jelly beans, Hoodie, Jeep}) illustrate broader test concepts.}
+  \label{fig:recon_sub08}
+\end{figure*}
+
+As shown in Table~\ref{tab:recon_main}, TSG-EEG ranks \textbf{first on 9 of 10 metrics} on the ten-subject mean (and within $0.001$ of \texttt{HIVE-Repro.} on CLIP Paired~$r$: $0.603$ vs.\ $0.604$), and ranks \textbf{first on all 10 metrics} on Subject~8. Crucially, comparing TSG-EEG directly against \texttt{HIVE-H14}—which uses the identical frozen HIVE-H14 prior and 63-channel EEG input—isolates the gain of our EEG representation and $R$-pathway conditioning: across ten subjects, TSG-EEG improves SSIM from $0.285$ to $0.339$ ($+18.9\%$ relative), AlexNet(2) from $0.782$ to $0.834$, AlexNet(5) from $0.867$ to $0.905$, CLIP two-way accuracy from $0.791$ to $0.815$, SwAV distance from $0.584$ to $0.557$, and lowers average 200-way CLIP rank by $4.68$ positions ($42.513 \to 37.835$). Even against \texttt{ViEEG-Release}, which excels in high-level CLIP ranking ($38.557$) at the expense of severe low-level degradation (PixCorr $0.152$, AlexNet(2) $0.751$), TSG-EEG simultaneously achieves superior semantic ranking ($37.835$) and substantially higher spatial fidelity (PixCorr $0.187$, SSIM $0.339$).
+
+\begin{table}[!t]
+\centering
+\caption{Per-Stimulus CLIP 200-Way Rank $\downarrow$ and Nearest-Gallery Concept on the Six Fig.~\ref{fig:recon_sub08} Stimuli (\texttt{Sub08, seed=2025, repeat=0})}
+\label{tab:recon_cases}
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Stimulus & HIVE-H14 & ViEEG-Release & HIVE-Repro. & \textbf{TSG-EEG (Ours)} \\
+\midrule
+Buggy & \second{2} (Cart) & 10 (Taillight) & \best{1} (Buggy) & 35 (Cart) \\
+Cheese & 20 (Bread) & \second{9} (Dessert) & 18 (Bread) & \best{1} (Cheese) \\
+Cheetah & \second{2} (Panther) & 12 (Panther) & \best{1} (Cheetah) & \second{2} (Cat) \\
+\midrule
+Jelly beans & 4 (Fruit) & 6 (Fruit) & \second{3} (Fruit) & \best{1} (Jelly beans) \\
+Hoodie & 191 (Dalmatian) & 195 (Recorder) & \second{162} (Tiara) & \best{29} (Pocket) \\
+Jeep & 160 (Lamb) & 115 (Cart) & \second{75} (Rhinoceros) & \best{16} (Buggy) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Fig.~\ref{fig:recon_sub08} and Table~\ref{tab:recon_cases} clarify how qualitative samples relate to quantitative reconstruction fidelity on Subject~8 under a fixed, uncherrypicked draw (\texttt{seed=2025, repeat=0}). On the first three stimuli originally highlighted in HIVE~\cite{zheng2026learning} (\emph{Buggy, Cheese, Cheetah}), noisy single-condition inverse mapping causes all methods—including our audited \texttt{HIVE-Repro.}—to deviate from exact pixel geometry. On \emph{Buggy}, TSG-EEG synthesizes a woodland wheeled vehicle (\emph{Cart}, rank $35$) with lower contrast against foliage than \texttt{HIVE-Repro.}, creating a superficial visual impression of weaker performance on HIVE's selected subset; yet on \emph{Cheese}, every baseline drifts into frosted bread or cake (\emph{Bread/Dessert}, ranks $9$--$20$), whereas TSG-EEG uniquely recovers sharp cheese blocks at \textbf{Rank~1/200} (SSIM $0.416$, CLIP paired $r=0.822$), and on \emph{Cheetah} TSG-EEG achieves the best SSIM ($0.149$) and SwAV distance ($0.341$, rank $2$). Across the broader test stimuli (\emph{Jelly beans, Hoodie, Jeep}), the advantage of TSG-EEG is unmistakable: while all five baselines conflate \emph{Jelly beans} with sliced fruit bowls (\emph{Fruit}), hallucinate animals or text posters on \emph{Hoodie} (CLIP ranks $162$--$200$), and generate livestock (\emph{Lamb, Beaver, Rhinoceros}, ranks $75$--$160$) for \emph{Jeep}, TSG-EEG accurately reconstructs glossy \emph{Jelly beans} (Rank~1), a white long-sleeved garment for \emph{Hoodie} (Rank~29, SwAV $0.313$), and off-road SUVs in woodland for \emph{Jeep} (Rank~16, CLIP two-way $0.925$). Together with Table~\ref{tab:recon_main}, this confirms that TSG-EEG genuinely improves both structural and semantic reconstruction rather than overfitting to a handful of showcase images.
+
+\section{Ablation Studies}\label{sec:ablations}
+
+\subsection{Granularity of Temporal-Depth Interaction Grids}\label{sec:ablation_grid}
+To examine how partitioning resolution affects retrieval and whether a shallow-to-deep correspondence structure emerges consistently, we vary the grid dimension $N \in \{3, 4, 5, 6, 10\}$ ($N^2 \in \{9, 16, 25, 36, 100\}$ cells) over the same $[0, 1000)\text{ ms}$ epoch and frozen CLIP ViT-H/14 backbone, transferring the locked $5\times5$ hyperparameters without extra per-grid tuning. Specifically, $3\times3$ uses windows $[0,200), [200,600), [600,1000)\text{ ms}$ and blocks $(6,16,32)$; $4\times4$ uses $[0,200), [200,400), [400,600), [600,1000)\text{ ms}$ and blocks $(6,11,16,32)$; $5\times5$ uses uniform $200\text{ ms}$ windows and blocks $(6,11,16,24,32)$; $6\times6$ splits the rapid early interval into $[0,100)$ and $[100,200)\text{ ms}$ alongside four $200\text{ ms}$ windows and adds shallow block~$3$ $(3,6,11,16,24,32)$; and $10\times10$ uses uniform $100\text{ ms}$ windows and ten blocks $(3,6,9,11,14,16,20,24,28,32)$.
+
+\begin{table}[!t]
+\centering
+\caption{Ablation on Temporal-Depth Grid Granularity $N\times N$ for 200-Way Retrieval Across Ten Subjects (95\% Crossed Bootstrap CIs in Brackets)}
+\label{tab:grid_ablation}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.18}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\multirow{2}{*}{Grid ($N^2$)} & \multicolumn{3}{c}{Within-Subject} & \multicolumn{3}{c}{Calibrated LOSO} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+ & Top-1 (\%) & Top-5 (\%) & MRR & Top-1 (\%) & Top-5 (\%) & MRR \\
+\midrule
+$3\times3$ (9) & \second{93.0} {\tiny[91.3, 94.7]} & \best{99.7} & \second{0.9596} & 18.3 {\tiny[14.8, 21.5]} & 44.6 & 0.3123 \\
+$4\times4$ (16) & \best{93.3} {\tiny[92.0, 94.6]} & \second{99.6} & \best{0.9622} & 18.8 {\tiny[15.0, 22.6]} & 45.6 & 0.3214 \\
+$5\times5$ (25) & 91.0 {\tiny[89.1, 92.8]} & 99.2 & 0.9472 & 19.3 {\tiny[15.8, 22.7]} & 45.7 & 0.3223 \\
+\rowcolor{rowhi}
+\textbf{$6\times6$ (36)} & 92.9 {\tiny[91.6, 94.2]} & 99.5 & 0.9591 & \second{19.7} {\tiny[16.0, 23.5]} & \second{47.7} & \second{0.3323} \\
+$10\times10$ (100) & 90.3 {\tiny[88.0, 92.2]} & 99.0 & 0.9429 & \best{20.5} {\tiny[16.8, 24.6]} & \best{48.8} & \best{0.3423} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_grid_ablation_heatmap.pdf}
+  \caption{Learned posterior relative cell mass $N^2 P_{q\ell}$ across five grid granularities ($3\times3$ to $10\times10$) for within-subject ($P^0$) and calibrated LOSO ($P$) retrieval, averaged across 200 test queries, five seeds, and ten subjects. A value of $1.0$ (white) indicates uniform cell weighting; warm terracotta ($>1$) indicates elevated importance and cool blue ($<1$) indicates suppressed cells.}
+  \label{fig:grid_heatmap}
+\end{figure*}
+
+Table~\ref{tab:grid_ablation} and Fig.~\ref{fig:grid_heatmap} reveal two key findings. First, our default $5\times5$ configuration was an unoptimized uniform $200\text{ ms}$ design choice rather than a tuned optimum: moving to \textbf{$6\times6$ (36 cells)} delivers consistent all-around superiority over $5\times5$ across \emph{both} regimes simultaneously, raising within-subject accuracy from $91.0\%$ to \textbf{92.9\% Top-1} ($99.5\%$ Top-5, MRR $0.9591$) while boosting LOSO accuracy from $19.3\%$ / $45.7\%$ to \textbf{19.7\% Top-1 / 47.7\% Top-5} (MRR $0.3323$). Coarser grids ($3\times3, 4\times4$) achieve slightly higher within-subject Top-1 ($93.0\%$--$93.3\%$) due to fewer adapter parameters per subject, but suffer in cross-subject LOSO ($18.3\%$--$18.8\%$), whereas $10\times10$ further improves LOSO ($20.5\%$ / $48.8\%$) at the cost of mild within-subject overfitting ($90.3\%$). Thus, $6\times6$ provides the most balanced universal trade-off because subdividing $[0,200)\text{ ms}$ into $[0,100)$ and $[100,200)\text{ ms}$ alongside shallow CLIP block~$3$ resolves rapid early visual evoked potentials without fragmenting later windows into $100\text{ ms}$ slices.
+
+Second, the relative cell-mass heatmaps ($N^2 P_{q\ell}$) in Fig.~\ref{fig:grid_heatmap} exhibit a remarkably consistent, biologically interpretable shallow-to-deep progression across every grid resolution. In $6\times6$ and $10\times10$, the earliest $[0,100)\text{ ms}$ window (midpoint $50\text{ ms}$) concentrates mass heavily on shallow-to-early blocks~$3, 6, 9, 11$ ($N^2 P_{0,\text{blk }3} = 1.64$--$2.26$) while suppressing deep blocks~$24$--$32$ ($0.58$--$0.84$). During $[100,200)\text{ ms}$ (midpoint $150\text{ ms}$), high importance expands across intermediate and deep blocks, and in $[200,400)\text{ ms}$ (midpoint $300\text{ ms}$), peak posterior weight shifts markedly toward mid-to-deep semantic blocks~$16, 20, 24, 32$ (reaching $N^2 P = 2.17$ at block~$16$ in $6\times6$ LOSO and $2.04$ at $[300,400)\text{ ms}$ in $10\times10$ LOSO), whereas late windows beyond $400\text{ ms}$ are smoothly down-weighted ($N^2 P \approx 0.42$--$0.75$). Comparing bottom and top rows also shows how the Stage-C LOSO head sharpens mid-latency deep-block focus ($150$--$350\text{ ms}$, blocks~$16$--$28$) while redistributing excessive early-window reliance that fails to transfer across participants.
+
+\begin{table*}[!t]
+\centering
+\caption{Ablation on Reconstruction Training Objectives Comparing Tri-Loss TSG-EEG Against Condition-NCE-Only (\texttt{NCE}) Variants Across Ten Subjects (\texttt{Mean Sub01--10}) and on \texttt{Sub08}}
+\label{tab:recon_ablation}
+\setlength{\tabcolsep}{4.8pt}
+\renewcommand{\arraystretch}{1.16}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+\multirow{2}{*}{Method / Objective} & \multicolumn{2}{c}{Low-Level} & \multicolumn{8}{c}{High-Level \& Semantic Fidelity} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-11}
+ & PixCorr $\uparrow$ & SSIM $\uparrow$ & AlexNet(2) $\uparrow$ & AlexNet(5) $\uparrow$ & Inception $\uparrow$ & CLIP $\uparrow$ & EffNet $\downarrow$ & SwAV $\downarrow$ & CLIP Rank/200 $\downarrow$ & CLIP Paired $r$ $\uparrow$ \\
+\midrule
+\multicolumn{11}{c}{\textit{Ten-Subject Average (\texttt{Sub01--10})}} \\
+\midrule
+ViEEG-Paper (NCE) & 0.148 & 0.298 & 0.788 & 0.878 & 0.751 & 0.808 & 0.882 & 0.585 & 39.232 & 0.596 \\
+ViEEG-Release (NCE) & 0.150 & 0.314 & 0.798 & 0.888 & \second{0.758} & \best{0.817} & \second{0.880} & 0.574 & \best{37.437} & 0.602 \\
+HIVE-H14 (NCE) & 0.168 & 0.285 & 0.782 & 0.867 & 0.724 & 0.791 & 0.894 & 0.584 & 42.513 & 0.597 \\
+HIVE-RN50 (NCE) & 0.175 & 0.295 & 0.783 & 0.865 & 0.707 & 0.786 & 0.904 & 0.595 & 43.673 & 0.580 \\
+HIVE-Repro. (NCE) & \second{0.186} & 0.314 & \second{0.826} & \second{0.893} & 0.742 & 0.797 & \second{0.880} & \second{0.566} & 41.310 & \best{0.604} \\
+TSG-EEG (NCE only) & 0.170 & \second{0.329} & 0.816 & 0.883 & 0.737 & 0.793 & 0.885 & 0.571 & 42.230 & 0.595 \\
+\midrule
+\rowcolor{rowhi}
+\textbf{TSG-EEG (Full 3-Loss)} & \best{0.187} & \best{0.339} & \best{0.834} & \best{0.905} & \best{0.759} & \second{0.815} & \best{0.872} & \best{0.557} & \second{37.835} & \second{0.603} \\
+\midrule
+\multicolumn{11}{c}{\textit{Representative Single Subject (\texttt{Sub08})}} \\
+\midrule
+ViEEG-Paper (NCE) & 0.164 & 0.307 & 0.804 & 0.898 & 0.768 & 0.831 & 0.867 & 0.574 & 34.540 & 0.604 \\
+ViEEG-Release (NCE) & 0.179 & 0.323 & 0.813 & 0.907 & 0.787 & \best{0.844} & 0.860 & 0.560 & \best{32.007} & 0.613 \\
+HIVE-H14 (NCE) & 0.201 & 0.318 & 0.825 & 0.909 & 0.773 & 0.832 & 0.864 & 0.554 & 34.406 & 0.613 \\
+HIVE-RN50 (NCE) & \second{0.214} & 0.319 & 0.835 & 0.905 & 0.753 & 0.828 & 0.878 & 0.566 & 35.187 & 0.602 \\
+HIVE-Repro. (NCE) & 0.211 & 0.335 & \second{0.852} & 0.915 & 0.782 & 0.820 & 0.854 & \second{0.544} & 36.732 & 0.615 \\
+TSG-EEG (NCE only) & 0.201 & \second{0.351} & 0.851 & \second{0.919} & \best{0.789} & \second{0.841} & \best{0.848} & 0.545 & \second{32.550} & \best{0.622} \\
+\midrule
+\rowcolor{rowhi}
+\textbf{TSG-EEG (Full 3-Loss)} & \best{0.220} & \best{0.357} & \best{0.856} & \best{0.922} & \second{0.788} & 0.839 & \second{0.851} & \best{0.543} & 33.016 & \second{0.618} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Reconstruction Training Objectives}\label{sec:ablation_recon}
+To isolate why TSG-EEG combines Condition NCE, auxiliary five-depth Cell NCE, and unnormalized Condition MSE in~\eqref{eq:recon_loss}, we evaluate an ablated \texttt{TSG-EEG (NCE only)} variant (diagrammed in Appendix~\ref{app:recon_ablation}) that retains the identical EEG backbone, $25$-cell $U$ routing, $R$-decoders, and $1,280 \to 1,024$ condition head, but removes both $\mathcal{L}_{\mathrm{sym}}(\mathbf{S}^{\mathrm{cell}})$ and $\alpha\mathcal{L}_{\mathrm{MSE}}$, training solely with symmetric Condition NCE—while also aligning \texttt{ViEEG-Paper} and \texttt{ViEEG-Release} to the same Condition-NCE training rule for controlled comparison (Table~\ref{tab:recon_ablation}).
+
+Even under Condition NCE alone, \texttt{TSG-EEG (NCE only)} already outperforms \texttt{HIVE-H14 (NCE)} on the ten-subject mean across PixCorr ($0.170$ vs.\ $0.168$), SSIM ($0.329$ vs.\ $0.285$), AlexNet(2) ($0.816$ vs.\ $0.782$), AlexNet(5) ($0.883$ vs.\ $0.867$), Inception ($0.737$ vs.\ $0.724$), EffNet ($0.885$ vs.\ $0.894$), and SwAV ($0.571$ vs.\ $0.584$), confirming the architectural benefit of multi-window segment encoding and $25$-cell routing. However, removing Cell NCE and Condition MSE causes a clear drop across \emph{all ten} ten-subject metrics compared with \textbf{TSG-EEG (Full 3-Loss)}: PixCorr drops from $0.187$ to $0.170$, SSIM from $0.339$ to $0.329$, AlexNet(2) from $0.834$ to $0.816$, AlexNet(5) from $0.905$ to $0.883$, Inception from $0.759$ to $0.737$, CLIP two-way from $0.815$ to $0.793$ (worsening mean CLIP rank by $4.40$ positions from $37.835$ to $42.230$), and SwAV distance from $0.557$ to $0.571$. Mathematically, deleting $\mathcal{L}_{\mathrm{sym}}(\mathbf{S}^{\mathrm{cell}})$ leaves the five depth branches $\mathbf{r}_{iq\ell}$ and posterior gates $P^0_{iq\ell}$ without intermediate depth-specific supervision, allowing gradient signals from the fused $1,024$-D condition to blur low-level spatial structure (hurting PixCorr and AlexNet(2)/(5)) and weaken semantic disentanglement across subjects. Simultaneously, deleting $\mathcal{L}_{\mathrm{MSE}}$ leaves the radial norm and coordinate scale of $\mathbf{z}_i^b$ unconstrained under scale-invariant cosine NCE; on high-SNR Subject~8, \texttt{TSG-EEG (NCE only)} slightly edges angular CLIP ranking ($32.550$ vs.\ $33.016$), yet forfeits spatial layout fidelity (PixCorr $0.201$ vs.\ $0.220$, SSIM $0.351$ vs.\ $0.357$, and 200-way exact Top-1 drops from $15.78\%$ to $15.21\%$) because uncalibrated pre-adapter magnitudes perturb IP-Adapter spatial generation.
+
+\section{Related Works}\label{sec:related}
+
+\subsection{EEG-to-Image Retrieval and Reconstruction}\label{sec:related_eeg}
+Early visual brain decoding paired convolutional EEG encoders such as EEGChannelNet~\cite{palazzo2021decoding} with class-level or trimodal brain-visual-linguistic objectives such as BraVL~\cite{du2023decoding}, establishing zero-shot category recognition from non-invasive signals. With the advent of CLIP~\cite{radford2021learning} and latent diffusion, NICE~\cite{song2024decoding} introduced self-supervised contrastive EEG-CLIP alignment for 200-way zero-shot natural image retrieval, while DreamDiffusion~\cite{bai2024dreamdiffusion} combined masked EEG pretraining with Stable Diffusion fine-tuning for image synthesis. Subsequent frameworks enriched either the alignment regularizer or the auxiliary modalities: MB2C~\cite{wei2024mb2c} imposed bidirectional cycle consistency across EEG and visual latents; ATM~\cite{li2024visual} introduced an attention-based temporal-spatial mapper paired with two-stage guided diffusion and examined coarse time-window sensitivity; CognitionCapturer~\cite{zhang2025cognitioncapturer} trained expert branches over image, text caption, and depth modalities; UBP~\cite{wu2025bridging} dynamically blurred high-frequency stimulus details according to paired alignment uncertainty; NeuroBridge~\cite{zhang2026neurobridge} incorporated cognitive priors and bidirectional semantic alignment; EEGiT~\cite{zhou2026eegit} reshaped multichannel EEG into topological patches to fine-tune pretrained Vision Transformers; and AVDE~\cite{dai2026autoregressive} replaced multi-step diffusion with multi-scale visual autoregressive decoding.
+
+Closest to our work are HIVE~\cite{zheng2026learning} and ViEEG~\cite{liu2026vieeg}, both of which move beyond single-vector final-layer CLIP supervision. HIVE fuses complementary pretrained visual encoders (OpenCLIP ViT-H/14, ViT-B/32, and an SDXL VAE latent branch) into a unified $1,024$-D visual space coupled with an ImageNet-pretrained Fusion Prior for diffusion conditioning. ViEEG decomposes each image into binary contour mask, foreground object, and contextual scene views to supervise a three-stream cross-attention EEG network. Nevertheless, both HIVE and ViEEG compress the EEG time series across the post-onset second before matching visual targets: HIVE flattens all time samples into a global MLP projector matched to a single fused vector, whereas ViEEG routes full-epoch streams across three static image decompositions. Neither aligns sequential post-onset EEG windows with progressive representational depths of visual processing.
+
+\subsection{Spatiotemporal Dynamics of Human Visual Processing}\label{sec:related_neuro}
+Cognitive neuroscience has established that primate object recognition unfolds along the ventral visual stream through a rapid feedforward sweep followed by recurrent cortico-cortical interactions~\cite{thorpe1996speed,dicarlo2012how}. Event-related potential and magnetoencephalography/EEG representational similarity analyses by Cichy \emph{et al.}~\cite{cichy2014resolving,cichy2016comparison} demonstrated not only that neural representations transition from V1-like retinotopic features ($\sim 50$--$100\text{ ms}$) to IT-like categorical invariance ($\sim 150$--$300\text{ ms}$), but also that successive layers of deep visual networks correlate systematically with progressively later cortical latencies. Kietzmann \emph{et al.}~\cite{kietzmann2019recurrence} further showed that lateral and top-down recurrence sustains and refines object representations across overlapping latencies, while Grootswagers \emph{et al.}~\cite{grootswagers2019representational} demonstrated that rapid serial visual presentation (RSVP) streams preserve decodable perceptual and categorical trajectories well after stimulus offset. These findings directly inspired TSG-EEG: rather than assuming EEG encodes a static snapshot or enforcing a brittle one-to-one diagonal mapping between time windows and network layers, TSG-EEG exposes all $N\times N$ window-depth combinations so feedforward progression and sustained multi-depth recurrence can both be exploited.
+
+\subsection{Fine-Grained Alignment, Posterior Weighting, and Calibration}\label{sec:related_posterior}
+In multimodal learning, token-level late-interaction models such as FILIP~\cite{yao2022filip} showed that preserving fine-grained cross-modal similarity matrices outperforms global pooled dot products while retaining offline gallery precomputation. Aggregating structured expert predictions through input-conditioned softmax gates traces back to Adaptive Mixtures of Local Experts~\cite{jacobs1991adaptive}. Meanwhile, cross-subject EEG transfer faces severe domain shift and similarity hubness; recent test-time calibration methods such as SATTC~\cite{huang2026sattc} post-process frozen global similarity matrices using subject whitening and mutual nearest neighbors. TSG-EEG bridges these ideas at the granularity of time-depth cells: its base posterior $P^0$ acts as a stop-gradient-stabilized mixture gate combining population prior $\boldsymbol{\pi}$ with trial-level EEG evidence $\boldsymbol{\Lambda}$, while its LOSO Stage-C head performs end-to-end learned calibration over all $N^2$ cell correspondences across the candidate gallery, trained via exact out-of-fold source holdout.
+
+\subsection{THINGS-EEG2 and Advantages Over Prior Paradigms}\label{sec:related_dataset}
+Large-scale naturalistic benchmarks—originating from the 1,854-concept THINGS image database~\cite{hebart2019things}, the 50-subject single-repetition THINGS-EEG1 dataset~\cite{grootswagers2022human}, and the densely repeated 10-subject THINGS-EEG2 dataset~\cite{gifford2022large}—have standardized zero-shot EEG-to-image evaluation. On THINGS-EEG2, TSG-EEG offers three concrete advantages over prior designs: (i)~preserving $4\times4$ spatially pooled intermediate CLIP patch tokens across five transformer depths retains retinotopic and mid-level structural cues discarded by global CLS embeddings without requiring external segmentation models as in ViEEG~\cite{liu2026vieeg}; (ii)~isolating local EEG windows prevents late-epoch noise from diluting high-SNR early visual evoked responses ($0$--$400\text{ ms}$), driving the $+13.7$-point within-subject retrieval leap over HIVE~\cite{zheng2026learning}; and (iii)~decoupling depth-wise $R$-prediction from fused condition projection via tri-loss supervision enables accurate EEG-only diffusion conditioning without any test-time image input.
+
+\section{Discussion}\label{sec:discussion}
+While TSG-EEG achieves consistent improvements across retrieval and reconstruction, two methodological limitations warrant careful discussion regarding the relationship between our biological motivation and practical benchmark constraints.
+
+First, a subtle gap exists between idealized single-image visual processing and the RSVP acquisition protocol of THINGS-EEG2~\cite{gifford2022large}. During recording, stimuli are presented in rapid $200\text{ ms}$ cycles ($100\text{ ms}$ image display followed by $100\text{ ms}$ blank screen). Consequently, a $1,000\text{ ms}$ epoch aligned to target-image onset ($[0, 1000)\text{ ms}$) physically spans the presentation onsets of four subsequent stimuli within $[200, 1000)\text{ ms}$, introducing neural overlap from neighboring images. Nevertheless, our empirical findings in Fig.~\ref{fig:grid_heatmap} reconcile why temporal-depth alignment remains highly effective over this interval: in rapid visual streams, cortical processing of the target stimulus does not terminate at $200\text{ ms}$ offset, but continues through sustained recurrent integration across higher visual areas during $200$--$400\text{ ms}$~\cite{grootswagers2019representational,kietzmann2019recurrence}. Moreover, because presentation order is pseudorandomized across trials, EEG responses evoked by uncorrelated subsequent stimuli act approximately as zero-mean background perturbations that are attenuated by repetition averaging and down-weighted after $400\text{ ms}$ by our learned posterior ($N^2 P_{q\ell} < 0.65$), whereas target-locked early structural ($0$--$200\text{ ms}$) and sustained mid-to-deep semantic ($200$--$400\text{ ms}$) signals sum coherently. Even so, learned posterior weights should be interpreted as a biologically motivated decoding mechanism under RSVP continuation effects rather than an unconfounded measurement of isolated single-stimulus cortical latency; future validation on slow event-related EEG paradigms with long inter-stimulus intervals will help disentangle pure late recurrence from sequential masking.
+
+Second, in image reconstruction, TSG-EEG currently maps its five depth predictions into the frozen released HIVE-H14 generative prior~\cite{zheng2026learning} rather than a dedicated five-depth CLIP diffusion prior tailored natively to TSG-EEG's intermediate visual bank. We investigated training a custom five-layer CLIP diffusion prior over $100,000$ optimization steps; however, an image-condition oracle evaluation (feeding ground-truth five-depth image features directly into the prior without EEG noise) revealed that the custom five-CLIP prior achieved only $60.00\%$ ($1,200 / 2,000$) 200-way CLIP Top-1 reconstruction accuracy, compared with $91.95\%$ for the released HIVE prior ($-31.95$ percentage points). Analysis of this gap indicates that when a generative fusion prior is trained naively across five intermediate layers of the same CLIP ViT-H/14 hierarchy, the diffusion adapter repeatedly exploits shared, easily learnable high-level semantic directions present across layers while failing to preserve the orthogonal spatial and structural residuals unique to shallower blocks, causing multi-layer conditioning to degenerate into redundant semantic summaries. While pairing TSG-EEG with the shared HIVE prior rigorously demonstrates superior EEG representation and conditioning accuracy on an identical generator, developing layer-orthogonalized or residual-disentangled multi-depth diffusion priors remains an important direction to unlock the full generative ceiling of temporal-depth EEG decoding.
+
+In conclusion, TSG-EEG demonstrates that aligning local post-onset EEG temporal segments with progressive depths of a visual encoder—governed by a unified three-part posterior for retrieval and a tri-loss image-free $U$-interaction pathway for reconstruction—substantially advances non-invasive visual brain decoding across both within-subject and cross-subject regimes.
+
+\appendices
+
+\section{THINGS-EEG2 Dataset and Preprocessing Details}\label{app:dataset}
+THINGS-EEG2~\cite{gifford2022large} records high-density scalp EEG from $10$ healthy human participants (Subjects~01--10), each completing four separate recording sessions using a 64-channel BrainVision ActiCap system following the international 10--10 electrode layout sampled at $1,000\text{ Hz}$ ($63$ active scalp EEG channels retained in canonical order). Visual stimuli are drawn from the naturalistic THINGS object database~\cite{hebart2019things} and split into strictly disjoint object-concept sets to evaluate zero-shot category generalization:
+\begin{enumerate}
+  \item \textbf{Training Partition:} $1,654$ object concepts with $10$ distinct naturalistic images per concept ($16,540$ unique training images). Across the four sessions, each training image is presented $4$ times ($2$ repetitions in two sessions), yielding $66,160$ training trials per participant.
+  \item \textbf{Official Test Partition:} $200$ held-out object concepts ($0$ overlap with the $1,654$ training concepts) with $1$ canonical image per concept ($200$ test images). Each test image is repeated $20$ times per session across all four sessions ($80$ total repetitions), yielding $16,000$ test trials per participant.
+\end{enumerate}
+Images are displayed centrally in pseudorandomized RSVP sequences where each $200\text{ ms}$ cycle consists of $100\text{ ms}$ stimulus presentation followed by $100\text{ ms}$ blank fixation screen, while participants perform an orthogonal target-detection task on occasional catch trials (excluded from decoding arrays).
+
+In our canonical preprocessing pipeline, raw continuous BDF recordings from each session are epoched over $[-200, 1000)\text{ ms}$ ($1,200$ samples at $1,000\text{ Hz}$) relative to stimulus onset, with condition-wise repetition ordering fixed by seed $20200220$. Each channel subtracts its $201$-sample prestimulus mean ($[-200, 0]\text{ ms}$), undergoes FFT-based resampling to $300$ samples ($250\text{ Hz}$), and retains post-onset indices $50{:}300$, producing epochs $\mathbf{X}_{s,r,i,k} \in \mathbb{R}^{63 \times 250}$ spanning $0$ to $996\text{ ms}$. Within each participant $s$ and session $r \in \{1,2,3,4\}$, session-specific MVNN~\cite{guggenmos2018multivariate} estimates a $63\times63$ spatial noise covariance $\boldsymbol{\Sigma}_{s,r}$ by centering and standardizing each training epoch across its $250$ time points, applying automatic Ledoit-Wolf shrinkage~\cite{ledoit2004well} in float64 precision, and averaging shrunk covariances strictly over that session's training epochs (excluding all test trials). Applying the symmetric inverse square root $\mathbf{W}_{s,r} = \boldsymbol{\Sigma}_{s,r}^{-1/2}$ whitens both training and test epochs of session $r$ before averaging across repetitions into $\bar{\mathbf{X}}_s^{\mathrm{train}} \in \mathbb{R}^{16540 \times 63 \times 250}$ (\texttt{mean4}) and $\bar{\mathbf{X}}_s^{\mathrm{test}} \in \mathbb{R}^{200 \times 63 \times 250}$ (\texttt{mean80}).
+
+\section{Evaluation Protocols and Hyperparameter Optimization}\label{app:protocols}
+Prior EEG-to-image studies employ markedly different rules for hyperparameter tuning and checkpoint selection, some of which inspect performance on the $200$-image official test set. To ensure complete transparency and fair comparison, we audited three distinct selection protocols across identical trained trajectories and canonical EEG/gallery banks:
+\begin{enumerate}
+  \item \textbf{Strict Protocol (Reported in Main Text, Table~\ref{tab:retrieval_main}):} Strictly excludes the $200$-image official test set from all hyperparameter and checkpoint decisions. Using seed $2024$, the $1,654$ training concepts are partitioned into $1,324$ fitting concepts ($13,240$ images), $165$ validation concepts ($1,650$ images evaluated as ten disjoint $165$-way validation galleries), and $165$ reserved concepts, with visual PCA fitted solely on the $13,240$ fitting images. For each outer target subject $t$, nested source-only HPO searches $|\mathcal{H}| = 3 \times 3 \times 3 \times 6 = 162$ configurations $(\alpha_A, \alpha_B, \alpha_C) \in \{10^{-4}, 3\times10^{-4}, 5\times10^{-4}\}^3$ and $\eta \in \{0, 0.01, 0.03, 0.1, 0.3, 1.0\}$ across $15$ Stage-C epochs ($2,430$ candidate endpoints per target) using only the nine source subjects $\mathcal{U}\setminus\{t\}$ (with eight-subject baselines and seven-subject OOF teachers for inner LOSO validation). Candidates meeting the within-subject development MRR floor ($\ge 0.700$, or the maximum observed within-subject MRR fallback) and falling within $0.002$ of the best development LOSO MRR are ranked lexicographically to lock one $(h_t^*, e_t^*)$ per target (Table~\ref{tab:strict_hpo}). Formal models then refit on all $16,540$ training images across seeds $2025$--$2029$, reporting fixed endpoint B10 for within-subject and locked $e_t^*$ for LOSO. Under Strict selection, HIVE baselines select the epoch maximizing development validation Top-1, and ViEEG baselines select the epoch minimizing development validation loss.
+  \item \textbf{NeuroBridge-Style (NB) Protocol (Table~\ref{tab:appendix_nb}):} Follows the checkpoint rule observed in NeuroBridge-style evaluations~\cite{zhang2026neurobridge}, where TSG-EEG inherits the Strict hyperparameter configuration $h_t^*$ (no test-set HPO) but selects the checkpoint epoch per formal seed (among B1--B10 for within-subject and C1--C15 for LOSO) that minimizes symmetric contrastive loss on the $200$-image official test gallery; HIVE and ViEEG baselines likewise select native epochs minimizing official-test contrastive loss.
+  \item \textbf{EEGiT-Style Protocol (Table~\ref{tab:appendix_eegit}):} Follows the convention in~\cite{zhou2026eegit}. Within-subject models remain blind to the test set (TSG-EEG reports B10; baselines monitor training-loss early stopping with patience $40$ and $\Delta_{\min}=10^{-3}$, reaching their native final epochs). In LOSO, however, selection is non-blind: TSG-EEG selects hyperparameters using official-test Top-1 at seed $2024$ and selects the C1--C15 checkpoint maximizing official-test Top-1 in each formal seed ($2025$--$2029$), while HIVE and ViEEG baselines likewise pick checkpoints maximizing official-test Top-1 over their native training horizons ($25$, $40$, or $80$ epochs).
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Locked Per-Target Hyperparameters Under the Strict Development Protocol ($\alpha_A=\alpha_B=5\times10^{-4}$ and $\eta=0.1$ Across All Ten Targets)}
+\label{tab:strict_hpo}
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Target Sub & $\alpha_C$ ($\times 10^{-4}$) & Locked C Epoch $e_t^*$ & Dev Within MRR & Dev LOSO MRR \\
+\midrule
+01 / 09 & 5.0 / 5.0 & 1 / 1 & 0.6906 / 0.6970 & 0.2592 / 0.2606 \\
+02 / 03 & 3.0 / 3.0 & 3 / 2 & 0.7020 / 0.6917 & 0.2478 / 0.2710 \\
+04 / 06 & 1.0 / 1.0 & 1 / 2 & 0.6995 / 0.6905 & 0.2584 / 0.2648 \\
+05 / 10 & 5.0 / 5.0 & 3 / 3 & 0.7054 / 0.6808 & 0.2688 / 0.2547 \\
+07 / 08 & 1.0 / 1.0 & 3 / 2 & 0.6877 / 0.6782 & 0.2568 / 0.2614 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{200-Way Zero-Shot EEG-to-Image Retrieval Accuracy (\%) Under the NeuroBridge-Style Protocol Across Ten Subjects (Five-Seed Means; Bold: Best, Underline: Second-Best)}
+\label{tab:appendix_nb}
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.16}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l*{22}{c}@{}}
+\toprule
+\multirow{2}{*}{Method} & \multicolumn{2}{c}{Sub 01} & \multicolumn{2}{c}{Sub 02} & \multicolumn{2}{c}{Sub 03} & \multicolumn{2}{c}{Sub 04} & \multicolumn{2}{c}{Sub 05} & \multicolumn{2}{c}{Sub 06} & \multicolumn{2}{c}{Sub 07} & \multicolumn{2}{c}{Sub 08} & \multicolumn{2}{c}{Sub 09} & \multicolumn{2}{c}{Sub 10} & \multicolumn{2}{c}{\textbf{Avg}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11} \cmidrule(lr){12-13} \cmidrule(lr){14-15} \cmidrule(lr){16-17} \cmidrule(lr){18-19} \cmidrule(lr){20-21} \cmidrule(lr){22-23}
+ & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 \\
+\midrule
+\multicolumn{23}{c}{\textit{Within-Subject Evaluation (train and test on disjoint concepts of the same subject; official-test loss selection)}} \\
+\midrule
+HIVE-Paper~\cite{zheng2026learning} & 64.2 & 89.5 & 63.3 & 91.2 & 63.2 & 91.4 & 54.8 & 86.6 & 59.3 & 85.2 & 73.0 & 93.2 & 65.6 & 91.0 & 77.6 & 98.0 & 69.4 & 92.7 & 80.3 & 97.0 & 67.1 & 91.6 \\
+HIVE-Release~\cite{zheng2026learning} & \second{69.4} & \second{93.5} & \second{75.0} & \second{97.6} & \second{78.1} & \second{96.6} & \second{69.1} & \second{93.8} & \second{71.2} & \second{94.1} & \second{82.4} & \second{99.1} & \second{75.9} & \second{95.6} & \second{87.5} & \second{98.8} & \second{79.5} & \second{96.6} & \best{88.6} & \second{98.7} & \second{77.7} & \second{96.4} \\
+ViEEG-Paper~\cite{liu2026vieeg} & 33.8 & 69.4 & 33.2 & 65.2 & 36.9 & 74.0 & 42.7 & 78.6 & 26.7 & 60.3 & 38.6 & 74.4 & 35.7 & 72.6 & 52.3 & 82.3 & 37.9 & 71.6 & 38.9 & 75.5 & 37.7 & 72.4 \\
+ViEEG-Release~\cite{liu2026vieeg} & 30.1 & 65.6 & 33.6 & 63.5 & 31.6 & 68.8 & 41.0 & 77.7 & 27.2 & 55.7 & 34.4 & 71.4 & 29.5 & 67.2 & 45.8 & 74.9 & 34.4 & 67.7 & 35.9 & 70.9 & 34.4 & 68.3 \\
+\rowcolor{rowhi}
+\textbf{TSG-EEG (Ours)} & \best{92.8} & \best{99.7} & \best{88.5} & \best{98.8} & \best{91.0} & \best{97.9} & \best{90.2} & \best{99.7} & \best{85.0} & \best{98.4} & \best{93.1} & \best{99.5} & \best{93.1} & \best{99.6} & \best{95.6} & \best{100.0} & \best{91.7} & \best{99.3} & \second{88.5} & \best{99.2} & \best{91.0} & \best{99.2} \\
+\midrule
+\multicolumn{23}{c}{\textit{Leave-One-Subject-Out (LOSO) Evaluation (train on nine source subjects, test on held-out subject; official-test loss selection)}} \\
+\midrule
+HIVE-Paper~\cite{zheng2026learning} & 21.7 & 45.7 & 21.5 & 50.2 & 10.2 & 28.8 & 14.6 & 39.7 & \second{14.3} & \second{38.8} & 14.5 & 37.8 & 17.6 & 42.2 & 14.7 & 39.6 & \second{18.2} & \second{43.8} & 27.1 & 57.7 & 17.4 & 42.4 \\
+HIVE-Release~\cite{zheng2026learning} & \best{27.3} & \best{53.5} & \best{27.0} & \best{56.9} & 11.0 & 28.8 & \best{19.7} & \best{47.7} & \best{21.3} & \best{49.8} & 16.4 & 43.5 & \second{21.1} & \second{46.2} & \second{18.2} & \second{44.5} & \best{20.3} & \best{53.2} & \best{30.7} & \best{65.2} & \best{21.3} & \best{48.9} \\
+ViEEG-Paper~\cite{liu2026vieeg} & 14.3 & 42.6 & 15.1 & 42.5 & \second{12.4} & \second{37.4} & 14.8 & \second{42.6} & 11.4 & 36.3 & \second{16.8} & \second{44.0} & 12.2 & 37.4 & 15.5 & 40.2 & 14.4 & 39.6 & 21.1 & 47.0 & 14.8 & 41.0 \\
+ViEEG-Release~\cite{liu2026vieeg} & 14.1 & 39.0 & 18.4 & 42.5 & \best{13.3} & \best{38.9} & 15.5 & 41.9 & 12.3 & 37.2 & 15.1 & 39.0 & 12.4 & 33.6 & 13.7 & 39.1 & 14.9 & 40.2 & 21.3 & 49.4 & 15.1 & 40.1 \\
+\rowcolor{rowhi}
+\textbf{TSG-EEG (Ours)} & \second{22.0} & \second{49.9} & \second{24.1} & \second{52.9} & 11.0 & 28.2 & \second{18.2} & 39.0 & 10.7 & 34.5 & \best{20.6} & \best{52.7} & \best{25.8} & \best{54.0} & \best{19.0} & \best{47.5} & 15.8 & 43.2 & \second{27.9} & \second{60.2} & \second{19.5} & \second{46.2} \\
+\bottomrule
+\end{tabular}}
+\vspace{-10pt}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{200-Way Zero-Shot EEG-to-Image Retrieval Accuracy (\%) Under the EEGiT-Style Protocol Across Ten Subjects (Five-Seed Means; Bold: Best, Underline: Second-Best)}
+\label{tab:appendix_eegit}
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.16}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l*{22}{c}@{}}
+\toprule
+\multirow{2}{*}{Method} & \multicolumn{2}{c}{Sub 01} & \multicolumn{2}{c}{Sub 02} & \multicolumn{2}{c}{Sub 03} & \multicolumn{2}{c}{Sub 04} & \multicolumn{2}{c}{Sub 05} & \multicolumn{2}{c}{Sub 06} & \multicolumn{2}{c}{Sub 07} & \multicolumn{2}{c}{Sub 08} & \multicolumn{2}{c}{Sub 09} & \multicolumn{2}{c}{Sub 10} & \multicolumn{2}{c}{\textbf{Avg}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11} \cmidrule(lr){12-13} \cmidrule(lr){14-15} \cmidrule(lr){16-17} \cmidrule(lr){18-19} \cmidrule(lr){20-21} \cmidrule(lr){22-23}
+ & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 & Top-1 & Top-5 \\
+\midrule
+\multicolumn{23}{c}{\textit{Within-Subject Evaluation (train and test on disjoint concepts of the same subject; blind fixed/early-stopped endpoint)}} \\
+\midrule
+HIVE-Paper~\cite{zheng2026learning} & 64.2 & 89.6 & 63.1 & 91.0 & 63.2 & 91.2 & 54.3 & 86.3 & 59.2 & 84.9 & 73.0 & 93.1 & 65.9 & 91.1 & 77.6 & 98.1 & 69.5 & 92.7 & 80.6 & 97.1 & 67.1 & 91.5 \\
+HIVE-Release~\cite{zheng2026learning} & \second{68.8} & \second{93.2} & \second{75.0} & \second{96.9} & \second{78.1} & \second{96.5} & \second{69.1} & \second{94.0} & \second{71.6} & \second{93.9} & \second{82.5} & \second{99.2} & \second{75.3} & \second{95.7} & \second{87.2} & \second{98.8} & \second{79.2} & \second{96.6} & \second{88.4} & \second{98.7} & \second{77.5} & \second{96.4} \\
+ViEEG-Paper~\cite{liu2026vieeg} & 33.0 & 67.3 & 33.0 & 64.1 & 38.1 & 71.3 & 43.0 & 76.8 & 26.2 & 58.9 & 37.5 & 74.9 & 35.2 & 71.2 & 52.5 & 82.3 & 35.6 & 71.0 & 39.5 & 76.3 & 37.4 & 71.4 \\
+ViEEG-Release~\cite{liu2026vieeg} & 30.0 & 65.6 & 33.5 & 63.6 & 31.6 & 68.8 & 41.0 & 77.5 & 27.1 & 55.8 & 34.4 & 71.4 & 29.5 & 67.1 & 45.8 & 74.9 & 34.4 & 67.7 & 35.9 & 70.8 & 34.3 & 68.3 \\
+\rowcolor{rowhi}
+\textbf{TSG-EEG (Ours)} & \best{92.8} & \best{99.7} & \best{88.5} & \best{98.8} & \best{91.0} & \best{97.9} & \best{90.2} & \best{99.7} & \best{85.0} & \best{98.4} & \best{93.1} & \best{99.5} & \best{93.1} & \best{99.6} & \best{95.6} & \best{100.0} & \best{91.7} & \best{99.3} & \best{88.5} & \best{99.2} & \best{91.0} & \best{99.2} \\
+\midrule
+\multicolumn{23}{c}{\textit{Leave-One-Subject-Out (LOSO) Evaluation (train on nine source subjects, test on held-out subject; official-test Top-1 selection)}} \\
+\midrule
+HIVE-Paper~\cite{zheng2026learning} & 22.7 & 46.3 & 23.3 & 49.1 & 14.2 & 29.1 & 17.3 & 38.0 & 15.6 & 37.1 & 15.7 & 34.4 & 19.0 & 41.4 & 16.1 & 37.4 & \second{20.2} & 41.5 & 27.6 & 56.9 & 19.2 & 41.1 \\
+HIVE-Release~\cite{zheng2026learning} & \best{28.8} & \best{51.1} & \second{28.0} & \best{57.5} & 13.8 & 29.9 & \best{20.7} & \best{45.5} & \best{21.4} & \best{50.1} & \second{18.7} & 42.3 & \second{23.4} & \second{43.8} & \second{19.2} & \second{42.1} & \best{24.6} & \best{51.2} & \best{32.5} & \best{65.3} & \best{23.1} & \best{47.9} \\
+ViEEG-Paper~\cite{liu2026vieeg} & 16.0 & 41.5 & 17.7 & 41.3 & \second{14.4} & \second{36.1} & 16.9 & 36.8 & 13.7 & 37.1 & 18.2 & \second{43.5} & 14.2 & 36.0 & 15.5 & 38.5 & 16.8 & 41.7 & 21.8 & 46.8 & 16.5 & 39.9 \\
+ViEEG-Release~\cite{liu2026vieeg} & 16.9 & 37.5 & 21.1 & 42.4 & \best{16.0} & \best{39.4} & \second{18.1} & \second{40.9} & \second{17.1} & 34.8 & 17.4 & 39.8 & 14.0 & 32.2 & 17.2 & 39.5 & 16.6 & 39.1 & 23.7 & 49.0 & 17.8 & 39.5 \\
+\rowcolor{rowhi}
+\textbf{TSG-EEG (Ours)} & \second{23.3} & \second{49.5} & \best{30.7} & \second{54.8} & 12.0 & 27.8 & 15.1 & 34.2 & 15.0 & \second{38.0} & \best{22.0} & \best{51.5} & \best{27.6} & \best{52.0} & \best{19.8} & \best{47.9} & 18.0 & \second{41.8} & \second{29.0} & \second{59.8} & \second{21.3} & \second{45.7} \\
+\bottomrule
+\end{tabular}}
+\vspace{-10pt}
+\end{table*}
+
+Why is the Strict protocol scientifically superior? As comparing Table~\ref{tab:retrieval_main} with Tables~\ref{tab:appendix_nb} and~\ref{tab:appendix_eegit} reveals, selecting checkpoints on the $200$-image test gallery inflates \texttt{HIVE-Release} LOSO Top-1 by $+2.3$ percentage points under NB ($19.0\% \to 21.3\%$, Table~\ref{tab:appendix_nb}) and $+4.1$ percentage points under EEGiT ($19.0\% \to 23.1\%$, Table~\ref{tab:appendix_eegit}), because choosing the maximum of $25$ noisy test-epoch evaluations capitalizes on finite-sample variance in a $200$-item test set rather than genuine cross-subject generalization. Conversely, TSG-EEG's within-subject Stage-B convergence is so stable that all $50$ subject-seed runs under NB select B10 identically ($91.0\%$ Top-1 and $99.2\%$ Top-5, matching Table~\ref{tab:retrieval_main}), and under Strict blind evaluation TSG-EEG outperforms all baselines across both within-subject and LOSO regimes.
+
+\section{Test-Time Reconstruction Architecture and Signal Flow}\label{app:recon_test}
+Fig.~\ref{fig:recon_testing} illustrates how TSG-EEG synthesizes images at test time when neither the ground-truth stimulus nor any candidate image gallery is accessible. Given a single unseen test EEG response $\mathbf{X}_i^{\mathrm{test}} \in \mathbb{R}^{63 \times 250}$, the signal is sliced into five disjoint $50$-sample windows ($0$--$196\text{ ms}$ through $800$--$996\text{ ms}$) and encoded independently by the shared segment encoder $F_\theta$ into $\mathbf{e}_{i0}, \dots, \mathbf{e}_{i4} \in \mathbb{R}^{256}$. Each window vector passes through its learned window adapter $\mathbf{A}_q$ and the five depth-relation adapters $\mathbf{B}_1, \dots, \mathbf{B}_5$ with $\ell_2$ normalization to populate the $5\times5\times256$ predicted cell tensor $\mathbf{U}_i$.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_recon_testing.pdf}
+  \caption{Test-time reconstruction architecture of TSG-EEG (snowflake badges indicate frozen inference weights). Signal transmission proceeds strictly from test EEG through predicted cells $\mathbf{U}$ (blue), posterior $\mathbf{P}^0$, and $R_\ell$-decoded representations $\mathbf{d}_1,\dots,\mathbf{d}_5$ to EEG condition $\mathbf{z}^b$, guiding frozen HIVE + SDXL-Turbo synthesis from latent noise $\boldsymbol{\epsilon}$ with zero visual input.}
+  \label{fig:recon_testing}
+\end{figure}
+
+From $\mathbf{U}_i$, signal transmission bifurcates along two purely EEG-driven branches: (i)~the five linear decoders $R_1, \dots, R_5$ transform $\mathbf{u}_{iq\ell}$ into raw depth predictions $\mathbf{r}_{iq\ell} \in \mathbb{R}^{256}$, and (ii)~the base posterior module combines learned prior logits $a_{q\ell}$ with sample-specific EEG evidence $\langle \mathbf{u}_{iq\ell}, \mathbf{v}_\ell \rangle$ via a $25$-way softmax to obtain $P^0_{iq\ell}$. Weighting $\mathbf{r}_{iq\ell}$ across the five time windows via $\mathbf{d}_{i\ell} = 5\sum_{q} P^0_{iq\ell}\mathbf{r}_{iq\ell}$ produces five $256$-D depth vectors, which are concatenated ($1,280$-D) and projected by the trained condition head into the unnormalized $1,024$-D pre-adapter condition $\mathbf{z}_i^b$. Finally, $\mathbf{z}_i^b$ passes through the frozen HIVE conditioning MLP adapter and IP-Adapter~\cite{ye2023ipadapter} cross-attention layers to guide four-step deterministic/stochastic denoising of Gaussian latent noise $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ inside frozen SDXL-Turbo~\cite{sauer2024adversarial}, outputting the $512\times512$ reconstructed image $\widehat{\mathbf{I}}_i$.
+
+\section{Reconstruction Loss-Ablation Architecture}\label{app:recon_ablation}
+Fig.~\ref{fig:recon_ablation} depicts the exact training graph of the ablated \texttt{TSG-EEG (NCE only)} model analyzed in Section~\ref{sec:ablation_recon}. Relative to the full tri-loss training architecture in Fig.~\ref{fig:architecture}(b), the forward EEG-to-condition network ($\mathbf{X} \to \mathbf{A}_q, \mathbf{B}_\ell \to \mathbf{U} \to (R_\ell, \mathbf{P}^0) \to \mathbf{d}_1,\dots,\mathbf{d}_5 \to \mathbf{z}^b$) and the frozen HIVE Released Prior teacher ($\mathbf{z}^I$) remain structurally unchanged so parameter count and inference cost are identical. During training, however, two supervision branches are severed (shown as dashed gray modules in Fig.~\ref{fig:recon_ablation}): (i)~the five-depth intermediate CLIP PCA targets $\mathbf{y}_\ell$ and their auxiliary \emph{Cell NCE} objective $\mathcal{L}_{\mathrm{sym}}(\mathbf{S}^{\mathrm{cell}})$ are removed, so neither $R_\ell$ nor $\mathbf{P}^0$ receives direct depth-resolved supervision; and (ii)~the unnormalized \emph{Condition MSE} term $\alpha\mathcal{L}_{\mathrm{MSE}}(\mathbf{z}^b, \mathbf{z}^I)$ is removed, leaving only scale-invariant symmetric \emph{Condition NCE} $\mathcal{L}_{\mathrm{sym}}(\mathbf{S}^z)$ between $\widehat{\mathbf{z}}^b$ and $\widehat{\mathbf{z}}^I$.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_recon_ablation.pdf}
+  \caption{Training architecture of the ablated \texttt{TSG-EEG (NCE only)} control (flame, snowflake, and red cross badges denote trainable, frozen, and ablated components, respectively). Removing both five-depth Cell NCE supervision and Condition MSE trains the identical EEG-to-$\mathbf{z}^b$ pathway solely with symmetric Condition NCE against target $\mathbf{z}^I$.}
+  \label{fig:recon_ablation}
+\end{figure}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

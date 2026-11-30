@@ -1,0 +1,24 @@
+{
+  "paths_file": "../paths.example.json",
+  "phase": "formal",
+  "grid_size": 5,
+  "benchmark_root": "${DATA_ROOT}/canonical",
+  "visual_root": "${DATA_ROOT}/visual/tsg_eeg-grids",
+  "run_root": "${OUTPUT_ROOT}/retrieval/sub08-loso-seed2025",
+  "selection_lock": "../selected/retrieval_5x5.json",
+  "device": "cuda",
+  "execution": {
+    "encoder_microbatch": 200,
+    "encoder_checkpoint": false,
+    "correction_microbatch": 100
+  },
+  "subjects": [
+    8
+  ],
+  "seeds": [
+    2025
+  ],
+  "selectors": [
+    "strict_loso"
+  ]
+}

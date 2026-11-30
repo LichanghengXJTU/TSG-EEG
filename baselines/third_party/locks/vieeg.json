@@ -1,0 +1,8 @@
+{
+  "revision": "2365e1b20b8a31ce549a49e24937141ce0c579bf",
+  "files": {
+    "models/ViEEG/ViEEG.py": "c69752552e241af12d68dfcfb98a79972d8539d5296b21a3c7a25c082db86ad4",
+    "models/ViEEG/ViEEG_utils.py": "8a1056a825e87057f8540057cb8a7b1c5063928de44b6885075947dd399fbfef"
+  },
+  "url": "https://github.com/LauMason/ViEEG.git"
+}

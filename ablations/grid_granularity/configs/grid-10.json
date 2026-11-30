@@ -1,0 +1,16 @@
+{
+  "paths_file": "../paths.example.json",
+  "phase": "formal",
+  "grid_size": 10,
+  "benchmark_root": "${DATA_ROOT}/canonical",
+  "visual_root": "${DATA_ROOT}/visual/tsg_eeg-grids",
+  "run_root": "${OUTPUT_ROOT}/retrieval/grid-10",
+  "selection_lock": "../selected/retrieval_5x5.json",
+  "device": "cuda",
+  "execution": {
+    "encoder_microbatch": 200,
+    "encoder_checkpoint": false,
+    "correction_microbatch": 100
+  },
+  "selection_policy": "fixed 5 x 5 choices; no per-grid HPO"
+}

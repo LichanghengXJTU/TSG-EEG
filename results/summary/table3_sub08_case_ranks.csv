@@ -1,0 +1,7 @@
+stimulus_index,stimulus_concept,hive_h14,vieeg_release,hive_repro,tsg_eeg_ours
+024,Buggy,2 (Cart),10 (Taillight),1 (Buggy),35 (Cart)
+037,Cheese,20 (Bread),9 (Dessert),18 (Bread),1 (Cheese)
+038,Cheetah,2 (Panther),12 (Panther),1 (Cheetah),2 (Cat)
+100,Jelly beans,4 (Fruit),6 (Fruit),3 (Fruit),1 (Jelly beans)
+095,Hoodie,191 (Dalmatian),195 (Recorder),162 (Tiara),29 (Pocket)
+099,Jeep,160 (Lamb),115 (Cart),75 (Rhinoceros),16 (Buggy)

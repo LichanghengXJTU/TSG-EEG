@@ -1,0 +1,9 @@
+{
+  "revision": "4f59fbb9597dbc1a0a9276a984f4f4c8b43ae7d6",
+  "files": {
+    "module/loss.py": "fd07827c3bb7bc384ed913cb9d8bd9aa8c7e79da58bda054b85b840956588984",
+    "module/util.py": "8733c4adf31dcce13e7634ff44b1f2959e33bb925d471c69cfec054c529d8462",
+    "train.py": "3c5986974ed3849d3ae027838424193222c984783a65739b55ec6da049f003d7"
+  },
+  "url": "https://github.com/feroooooo/NeuroBridge.git"
+}

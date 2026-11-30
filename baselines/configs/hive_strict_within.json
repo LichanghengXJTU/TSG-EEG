@@ -1,0 +1,13 @@
+{
+  "paths_file": "../paths.example.json",
+  "data_root": "${DATA_ROOT}/canonical",
+  "source_root": "${SOURCE_ROOT}/hive",
+  "source_lock": "../../baselines/third_party/locks/hive.json",
+  "output": "${OUTPUT_ROOT}/baselines/hive/strict_within/sub-08/seed-2025",
+  "method": "hive_release_synclr_b32_vae_g17",
+  "selector": "strict_within",
+  "subject": 8,
+  "seed": 2025,
+  "device": "cuda:0",
+  "recipe": "published_epochs.json"
+}

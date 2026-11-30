@@ -1,0 +1,521 @@
+{
+  "schema": "tsg-eeg-reconstruction",
+  "subjects": [
+    8,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10
+  ],
+  "routes": {
+    "tsg_eeg_g63_main": {
+      "method": "tsg_eeg",
+      "family": "tsg_eeg",
+      "montage": "G63",
+      "objective": "native",
+      "prior_key": "hive_h14",
+      "configs": [
+        {
+          "id": "c0",
+          "lr": 0.0005,
+          "alpha_mse": 0.0,
+          "lambda_cell": 1.0
+        },
+        {
+          "id": "c1",
+          "lr": 0.0005,
+          "alpha_mse": 0.1,
+          "lambda_cell": 1.0
+        },
+        {
+          "id": "c2",
+          "lr": 0.0005,
+          "alpha_mse": 1.0,
+          "lambda_cell": 1.0
+        }
+      ]
+    },
+    "hive_h14_g63": {
+      "method": "hive_h14",
+      "family": "hive",
+      "montage": "G63",
+      "objective": "common_nce",
+      "prior_key": "hive_h14",
+      "configs": [
+        {
+          "id": "c0",
+          "lr": 0.00025,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c1",
+          "lr": 0.0005,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c2",
+          "lr": 0.001,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        }
+      ]
+    },
+    "hive_h14_g17": {
+      "method": "hive_h14",
+      "family": "hive",
+      "montage": "G17",
+      "objective": "common_nce",
+      "prior_key": "hive_h14",
+      "configs": [
+        {
+          "id": "c0",
+          "lr": 0.00025,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c1",
+          "lr": 0.0005,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c2",
+          "lr": 0.001,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        }
+      ]
+    },
+    "hive_rn50_g63": {
+      "method": "hive_rn50",
+      "family": "hive",
+      "montage": "G63",
+      "objective": "common_nce",
+      "prior_key": "hive_rn50",
+      "configs": [
+        {
+          "id": "c0",
+          "lr": 0.00025,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c1",
+          "lr": 0.0005,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c2",
+          "lr": 0.001,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        }
+      ]
+    },
+    "hive_rn50_g17": {
+      "method": "hive_rn50",
+      "family": "hive",
+      "montage": "G17",
+      "objective": "common_nce",
+      "prior_key": "hive_rn50",
+      "configs": [
+        {
+          "id": "c0",
+          "lr": 0.00025,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c1",
+          "lr": 0.0005,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c2",
+          "lr": 0.001,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        }
+      ]
+    },
+    "vieeg_paper_g63_main": {
+      "method": "vieeg_paper",
+      "family": "vieeg",
+      "montage": "G63",
+      "objective": "native",
+      "prior_key": "vieeg_paper",
+      "configs": [
+        {
+          "id": "c0",
+          "lr": 0.001,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c1",
+          "lr": 0.002,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c2",
+          "lr": 0.004,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        }
+      ]
+    },
+    "vieeg_release_g63_main": {
+      "method": "vieeg_release",
+      "family": "vieeg",
+      "montage": "G63",
+      "objective": "native",
+      "prior_key": "vieeg_release",
+      "configs": [
+        {
+          "id": "c0",
+          "lr": 0.0001,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c1",
+          "lr": 0.0002,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c2",
+          "lr": 0.0004,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        }
+      ]
+    },
+    "tsg_eeg_g63_control": {
+      "method": "tsg_eeg",
+      "family": "tsg_eeg",
+      "montage": "G63",
+      "objective": "common_nce",
+      "prior_key": "hive_h14",
+      "configs": [
+        {
+          "id": "c0",
+          "lr": 0.00025,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c1",
+          "lr": 0.0005,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c2",
+          "lr": 0.001,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        }
+      ]
+    },
+    "vieeg_paper_g63_control": {
+      "method": "vieeg_paper",
+      "family": "vieeg",
+      "montage": "G63",
+      "objective": "common_nce",
+      "prior_key": "vieeg_paper",
+      "configs": [
+        {
+          "id": "c0",
+          "lr": 0.00025,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c1",
+          "lr": 0.0005,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c2",
+          "lr": 0.001,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        }
+      ]
+    },
+    "vieeg_release_g63_control": {
+      "method": "vieeg_release",
+      "family": "vieeg",
+      "montage": "G63",
+      "objective": "common_nce",
+      "prior_key": "vieeg_release",
+      "configs": [
+        {
+          "id": "c0",
+          "lr": 0.00025,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c1",
+          "lr": 0.0005,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        },
+        {
+          "id": "c2",
+          "lr": 0.001,
+          "alpha_mse": 0.0,
+          "lambda_cell": 0.0
+        }
+      ]
+    }
+  },
+  "main_g63": [
+    "tsg_eeg_g63_main",
+    "hive_h14_g63",
+    "hive_rn50_g63",
+    "vieeg_paper_g63_main",
+    "vieeg_release_g63_main"
+  ],
+  "control_g63": [
+    "tsg_eeg_g63_control",
+    "hive_h14_g63",
+    "hive_rn50_g63",
+    "vieeg_paper_g63_control",
+    "vieeg_release_g63_control"
+  ],
+  "dev_seeds": [
+    2023,
+    2024
+  ],
+  "formal_seeds": [
+    2025,
+    2026,
+    2027,
+    2028,
+    2029
+  ],
+  "candidate_epochs": [
+    1,
+    2,
+    5,
+    10,
+    20,
+    40,
+    60,
+    80
+  ],
+  "scheduler_horizon": 80,
+  "data": {
+    "split_seed": 2024,
+    "train_count": 16540,
+    "fit_count": 13240,
+    "validation_count": 1650,
+    "reserved_count": 1650,
+    "dev_panel_count": 165,
+    "test_count": 200,
+    "train_mean": 4,
+    "primary_test_mean": 80,
+    "mean4_groups": 20,
+    "native_trial_selection_seed": 20200220,
+    "group_rng": "numpy.PCG64",
+    "group_seed": 2024,
+    "mvnn": "subject-session training stimuli including development validation; no test fitting",
+    "montage_selection": "before separate MVNN",
+    "pca_sha256": "5a7295b2a85bcb464364af1244ec4600e578c44186e530b32120bdad86b41ede",
+    "sampling_hz": 250,
+    "times_ms": [
+      0,
+      996
+    ],
+    "samples": 250,
+    "train_mean4": "two sessions, two trials each",
+    "test_mean4": "four sessions, one trial each",
+    "group_identity_tolerance": {
+      "atol": 1e-06,
+      "rtol": 1e-05
+    },
+    "shared_pca": "five 256D raw targets; existing 13240 fit-image PCA; never refit"
+  },
+  "training": {
+    "batch_cap": 1024,
+    "one_true_image_per_epoch": true,
+    "concept_distinct_batches": true,
+    "filler": false,
+    "teacher_mode": "eval",
+    "fresh_formal_init": true,
+    "formal_scheduler_horizon": 80,
+    "initialization": "all EEG networks and new condition head random; native dropout retained",
+    "tsg_microbatch": 64,
+    "nce_denominator": "entire logical batch",
+    "vieeg_batchnorm": "entire logical batch, no sample microbatch split",
+    "main_tsg": {
+      "optimizer": "AdamW",
+      "betas": [
+        0.9,
+        0.995
+      ],
+      "epsilon": 1e-08,
+      "weight_decay": 0.05,
+      "no_decay": "LayerNorm and Linear.bias",
+      "clip_norm": 1.0,
+      "warmup_steps": 10,
+      "first_lr_fraction": 0.1,
+      "scheduler": "80-epoch cosine",
+      "precision": "BF16 encoder; FP32 heads, teacher targets, normalization, loss, masters and moments",
+      "condition_temperature": "log(1/.07), exp clamped 1..100",
+      "cell_temperature": "log(1/.07), exp clamped 1..100",
+      "mse": "unnormalized 1024D pre-adapter; mean over batch and 1024; alpha grid; cell weight 1"
+    },
+    "hive_and_common": {
+      "optimizer": "AdamW",
+      "betas": [
+        0.9,
+        0.995
+      ],
+      "epsilon": 1e-08,
+      "weight_decay": 0.05,
+      "no_decay": "bias and LayerNorm",
+      "clip_norm": 1.0,
+      "warmup_steps": 10,
+      "first_lr_fraction": 0.0,
+      "scheduler": "80-epoch cosine",
+      "precision": "BF16 forward; FP32 normalization, logits, loss, masters and moments",
+      "condition_temperature_init": 2.6592,
+      "temperature_clamp": false,
+      "unused_cell_temperature": false,
+      "loss": "pre-adapter condition symmetric NCE only"
+    },
+    "main_vieeg": {
+      "optimizer": "Adam",
+      "betas": [
+        0.5,
+        0.999
+      ],
+      "epsilon": 1e-08,
+      "weight_decay": 0.0,
+      "clip_norm": null,
+      "warmup_steps": 0,
+      "precision": "FP32",
+      "scheduler": "80-epoch cosine",
+      "loss": "native three-branch one-way joint CE"
+    }
+  },
+  "condition_path": {
+    "tsg_eeg": "EEG > full TSG-EEG five-window/five-depth router and raw heads > 1280D > Linear(1280,1024) > affine LayerNorm(eps=1e-6) > HIVE adapter once > IP projection > Turbo",
+    "tsg_teacher": "H14+B32+VAE through frozen HIVE vision_model, pre-adapter 1024D",
+    "frozen": "all visual teachers, priors, IP components, Turbo; teachers always eval",
+    "vieeg_common": "predicted branches pass through frozen differentiable vision_model",
+    "formal_inference": "EEG only; no paired true image or target feature read"
+  },
+  "selection": {
+    "order": [
+      "top1_desc",
+      "mrr_desc",
+      "epoch_asc",
+      "config_order"
+    ],
+    "round_digits": 12,
+    "development_repeats": 2,
+    "full_panel_every_candidate": true
+  },
+  "sampling": {
+    "resolution": 512,
+    "steps": 4,
+    "guidance_scale": 0.0,
+    "ip_scale": 1.0,
+    "prompt": "",
+    "scheduler": "EulerAncestralDiscreteScheduler",
+    "diffusion_dtype": "bfloat16"
+  },
+  "formal_repeats": 10,
+  "noise_keys": [
+    "phase",
+    "image_id",
+    "repeat"
+  ],
+  "noise_sharing": "all methods, subjects, training seeds, mean80 and all mean4 groups; train seeds separate",
+  "generation_batches": {
+    "development": 2,
+    "formal": 10
+  },
+  "noise_evidence": "generator state before/after and actual initial+four ancestral draw shape/dtype/SHA",
+  "shuffle": {
+    "rng": "numpy.PCG64",
+    "seed": 424242,
+    "fixed_points": 0
+  },
+  "statistics": {
+    "bootstrap_repeats": 10000,
+    "confidence": 0.95,
+    "fixed_candidate_gallery": true,
+    "equal_subject_weight": true,
+    "within_subject_bootstrap": "paired training seed and stimulus resampling",
+    "overall_bootstrap": "subject and stimulus resampling; seeds nested within sampled subject",
+    "aggregation": "repeat mean, then group mean for mean4, then five seed mean and sample SD(ddof=1)",
+    "metric_directions": {
+      "higher": [
+        "PixCorr",
+        "SSIM",
+        "Alex2",
+        "Alex5",
+        "Inception",
+        "CLIP",
+        "Top1",
+        "Top5",
+        "MRR"
+      ],
+      "lower": [
+        "EffNet correlation distance",
+        "SwAV correlation distance",
+        "mean_rank"
+      ]
+    },
+    "retrieval": "official CLIP Pearson matrix; pessimistic ties; fixed 200-way; not class accuracy",
+    "two_way_identity": "(200-mean_rank)/199",
+    "best_of": false
+  },
+  "retention": {
+    "mean80": "all",
+    "shuffle_mean80": "all",
+    "mean4": {
+      "group": 0,
+      "repeat": 0
+    },
+    "development": "selected config and epoch, both seeds and repeats",
+    "all_per_image_metrics_and_clip_features": true,
+    "development_models": "selected configuration and epoch for both dev seeds; retain all metadata, scores, hashes and selection evidence",
+    "formal_models": "all",
+    "formal_metrics": "all retained"
+  },
+  "oracle": {
+    "unique_priors": 4,
+    "development": [
+      165,
+      2
+    ],
+    "formal": [
+      200,
+      10
+    ]
+  },
+  "labels": {
+    "tsg_eeg": "TSG-EEG + frozen HIVE-H14 prior variant",
+    "vieeg": "paper/release encoders with unified derived reconstruction"
+  },
+  "protocol_sha256": "af6a95f3bbc8ed598493c6556f18df2b1ecaa41446fff2becdd9a025eb3877a6"
+}

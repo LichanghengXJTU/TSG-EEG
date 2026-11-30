@@ -1,0 +1,25 @@
+{
+  "schema": "tsg-eeg-objective-ablation-1",
+  "protocol_config": "configs/reconstruction/protocol.json",
+  "full_tri_loss_route": "tsg_eeg_g63_main",
+  "nce_only_control_route": "tsg_eeg_g63_control",
+  "common_nce_baseline_routes": [
+    "vieeg_paper_g63_control",
+    "vieeg_release_g63_control",
+    "hive_h14_g63",
+    "hive_rn50_g63",
+    "hive_reproduction"
+  ],
+  "supervision_components": {
+    "tsg_eeg_g63_main": {
+      "condition_nce": true,
+      "five_depth_cell_nce": true,
+      "unnormalized_condition_mse": true
+    },
+    "tsg_eeg_g63_control": {
+      "condition_nce": true,
+      "five_depth_cell_nce": false,
+      "unnormalized_condition_mse": false
+    }
+  }
+}

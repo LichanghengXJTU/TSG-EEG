@@ -1,0 +1,13 @@
+{
+  "paths_file": "../paths.example.json",
+  "data_root": "${DATA_ROOT}/canonical",
+  "source_root": "${SOURCE_ROOT}/vieeg",
+  "source_lock": "../../baselines/third_party/locks/vieeg.json",
+  "output": "${OUTPUT_ROOT}/baselines/vieeg_paper/nb_inter/sub-08/seed-2025",
+  "method": "vieeg_paper_birefnet_h14_g63",
+  "selector": "nb_inter",
+  "subject": 8,
+  "seed": 2025,
+  "device": "cuda:0",
+  "protocol_root": "${SOURCE_ROOT}/neurobridge"
+}

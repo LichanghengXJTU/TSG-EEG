@@ -1,0 +1,221 @@
+\documentclass[border=0.5pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{c0284C7}{HTML}{0284C7}
+\definecolor{c0D9488}{HTML}{0D9488}
+\definecolor{c10B981}{HTML}{10B981}
+\definecolor{c1D4ED8}{HTML}{1D4ED8}
+\definecolor{c1E293B}{HTML}{1E293B}
+\definecolor{c2563EB}{HTML}{2563EB}
+\definecolor{c276955}{HTML}{276955}
+\definecolor{c2E856B}{HTML}{2E856B}
+\definecolor{c334155}{HTML}{334155}
+\definecolor{c4368A3}{HTML}{4368A3}
+\definecolor{c475569}{HTML}{475569}
+\definecolor{c4F46E5}{HTML}{4F46E5}
+\definecolor{c5B4B8A}{HTML}{5B4B8A}
+\definecolor{c60A5FA}{HTML}{60A5FA}
+\definecolor{c64748B}{HTML}{64748B}
+\definecolor{c6D28D9}{HTML}{6D28D9}
+\definecolor{c6EE7B7}{HTML}{6EE7B7}
+\definecolor{c7C69B8}{HTML}{7C69B8}
+\definecolor{c8C5A2B}{HTML}{8C5A2B}
+\definecolor{c93C5FD}{HTML}{93C5FD}
+\definecolor{c94A3B8}{HTML}{94A3B8}
+\definecolor{c9B5BA6}{HTML}{9B5BA6}
+\definecolor{cA7F3D0}{HTML}{A7F3D0}
+\definecolor{cB5E0CE}{HTML}{B5E0CE}
+\definecolor{cB88628}{HTML}{B88628}
+\definecolor{cC98A2C}{HTML}{C98A2C}
+\definecolor{cCBD5E1}{HTML}{CBD5E1}
+\definecolor{cD1FAE5}{HTML}{D1FAE5}
+\definecolor{cD3C8EB}{HTML}{D3C8EB}
+\definecolor{cD8F2E5}{HTML}{D8F2E5}
+\definecolor{cD97706}{HTML}{D97706}
+\definecolor{cDBEAFE}{HTML}{DBEAFE}
+\definecolor{cDC2626}{HTML}{DC2626}
+\definecolor{cE0F2FE}{HTML}{E0F2FE}
+\definecolor{cE2E8F0}{HTML}{E2E8F0}
+\definecolor{cE6EEFA}{HTML}{E6EEFA}
+\definecolor{cE9CBB1}{HTML}{E9CBB1}
+\definecolor{cEA580C}{HTML}{EA580C}
+\definecolor{cECFEFF}{HTML}{ECFEFF}
+\definecolor{cEDE9FE}{HTML}{EDE9FE}
+\definecolor{cEEF2FF}{HTML}{EEF2FF}
+\definecolor{cEFF6FF}{HTML}{EFF6FF}
+\definecolor{cF0F9F5}{HTML}{F0F9F5}
+\definecolor{cF6E9F8}{HTML}{F6E9F8}
+\definecolor{cF7F5FC}{HTML}{F7F5FC}
+\definecolor{cF8FAFC}{HTML}{F8FAFC}
+\definecolor{cFBF0D9}{HTML}{FBF0D9}
+\definecolor{cFCFDFF}{HTML}{FCFDFF}
+\definecolor{cFDF6EF}{HTML}{FDF6EF}
+\definecolor{cFED7AA}{HTML}{FED7AA}
+\definecolor{cFEE2E2}{HTML}{FEE2E2}
+\definecolor{cFEF3C7}{HTML}{FEF3C7}
+\definecolor{cFEF7E8}{HTML}{FEF7E8}
+\definecolor{cFFFFFF}{HTML}{FFFFFF}
+
+\newcommand{\drawFlame}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[cFED7AA, draw=cEA580C, line width=0.42pt] (0,0) circle (1.35);
+    \fill[cEA580C] (0,-0.72) .. controls (0.64,-0.54) and (0.72,0.14) .. (0.12,0.80)
+      .. controls (0.22,0.34) and (-0.09,0.28) .. (-0.04,0.55)
+      .. controls (-0.62,0.14) and (-0.58,-0.54) .. (0,-0.72) -- cycle;
+    \fill[cFEF3C7] (0.02,-0.54) .. controls (0.26,-0.40) and (0.26,-0.04) .. (0.04,0.26)
+      .. controls (-0.18,-0.04) and (-0.20,-0.40) .. (0.02,-0.54) -- cycle;
+  \end{scope}%
+}
+\newcommand{\drawSnowflake}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[cE0F2FE, draw=c0284C7, line width=0.42pt] (0,0) circle (1.35);
+    \foreach \ang in {0,60,120}{
+      \draw[c0284C7, line width=0.48pt, line cap=round] (\ang:-0.84) -- (\ang:0.84);
+    }
+    \foreach \ang in {0,60,120,180,240,300}{
+      \draw[c0284C7, line width=0.35pt, line cap=round] (\ang:0.46) -- +(\ang+35:0.28);
+      \draw[c0284C7, line width=0.35pt, line cap=round] (\ang:0.46) -- +(\ang-35:0.28);
+    }
+  \end{scope}%
+}
+% Intertwined double-helix / sinusoidal wave icon for Contrastive InfoNCE (never looks like X/forbidden!)
+\newcommand{\drawContrastiveHelix}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[cFFFFFF, draw=c4F46E5, line width=0.48pt, rounded corners=0.65mm] (-1.85,-1.25) rectangle (1.85,1.25);
+    \draw[c4F46E5, line width=0.62pt, line cap=round]
+      (-1.40,-0.62) .. controls (-0.70,-0.62) and (-0.55,0.62) .. (0.00,0.62)
+      .. controls (0.55,0.62) and (0.70,-0.62) .. (1.40,-0.62);
+    \draw[c0D9488, line width=0.62pt, line cap=round]
+      (-1.40,0.62) .. controls (-0.70,0.62) and (-0.55,-0.62) .. (0.00,-0.62)
+      .. controls (0.55,-0.62) and (0.70,0.62) .. (1.40,0.62);
+  \end{scope}%
+}
+\newcommand{\drawMSE}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[cFFFFFF, draw=cD97706, line width=0.48pt, rounded corners=0.65mm] (-1.55,-1.25) rectangle (1.55,1.25);
+    \node[font=\fontsize{4.5}{5.0}\selectfont\bfseries, text=cD97706] at (0,0) {$\ell_2$};
+  \end{scope}%
+}
+\newcommand{\drawCrossX}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[cDC2626, draw=cFFFFFF, line width=0.42pt] (0,0) circle (1.35);
+    \draw[cFFFFFF, line width=0.58pt, line cap=round] (-0.56,-0.56) -- (0.56,0.56);
+    \draw[cFFFFFF, line width=0.58pt, line cap=round] (-0.56,0.56) -- (0.56,-0.56);
+  \end{scope}%
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm, >={Latex[length=1.18mm, width=0.88mm]}]
+  \fill[cFFFFFF] (0,0) rectangle (138.00,54.00);
+  \filldraw[fill=cFCFDFF, draw=cCBD5E1, line width=0.65pt, rounded corners=2.0mm] (0.60,0.60) rectangle (137.40,53.40);
+  \node[anchor=west, font=\fontsize{7.6}{8.8}\selectfont\bfseries, text=c1E293B] at (3.00,50.30) {TSG-EEG Test-Time Reconstruction (Image-Free Inference)};
+  \filldraw[fill=cF0F9F5, draw=cB5E0CE, line width=0.45pt, rounded corners=1.5mm] (2.20,2.20) rectangle (49.40,46.40);
+  \node[anchor=north west, font=\fontsize{5.3}{5.9}\selectfont\bfseries, text=c276955] at (3.80,45.85) {1. Test EEG Encoding};
+  \filldraw[fill=cF7F5FC, draw=cD3C8EB, line width=0.45pt, rounded corners=1.5mm] (51.20,2.20) rectangle (94.40,46.40);
+  \node[anchor=north west, font=\fontsize{5.3}{5.9}\selectfont\bfseries, text=c5B4B8A] at (52.80,45.85) {2. Predicted U-Readout};
+  \filldraw[fill=cFDF6EF, draw=cE9CBB1, line width=0.45pt, rounded corners=1.5mm] (96.20,2.20) rectangle (135.80,46.40);
+  \node[anchor=north west, font=\fontsize{5.3}{5.9}\selectfont\bfseries, text=c8C5A2B] at (97.80,45.85) {3. Frozen Diffusion};
+  \filldraw[fill=cFFFFFF, draw=c2E856B, line width=0.5pt, rounded corners=1.3mm] (3.60,15.00) rectangle (13.80,30.40);
+  \begin{scope}[shift={(8.70,24.80)}]
+    \filldraw[fill=cF0F9F5, draw=c2E856B, line width=0.62pt] (-3.4,-1.1) .. controls (-3.9,1.2) and (-2.4,3.1) .. (0.2,3.1) .. controls (2.7,3.1) and (3.8,1.5) .. (3.5,-0.5) .. controls (3.3,-1.9) and (1.7,-2.3) .. (0.4,-1.8) .. controls (-0.4,-2.8) and (-2.8,-2.5) .. (-3.4,-1.1) -- cycle;
+    \draw[c2E856B, line width=0.4pt] (-1.5,1.5) .. controls (-0.4,2.0) and (0.9,1.6) .. (1.7,0.8);
+    \draw[c2E856B, line width=0.4pt] (-2.1,0.2) .. controls (-0.8,0.8) and (0.6,0.3) .. (2.0,-0.3);
+    \fill[c0284C7] (2.2,0.4) circle (0.52);
+    \fill[c0D9488] (0.2,-0.1) circle (0.52);
+    \fill[cEA580C] (-1.8,-0.6) circle (0.52);
+    \draw[->, c1E293B, line width=0.42pt] (1.7,0.3) .. controls (0.6,-0.1) .. (-1.2,-0.52);
+  \end{scope}
+  \node[font=\fontsize{4.9}{5.4}\selectfont\bfseries, text=c1E293B] at (8.70,18.20) {Test EEG};
+  \node[font=\fontsize{4.5}{5.0}\selectfont, text=c475569] at (8.70,16.30) {Image-Free};
+  \filldraw[fill=cFFFFFF, draw=c2E856B, line width=0.55pt, rounded corners=1.3mm] (16.60,14.00) rectangle (32.20,31.40);
+  \node[font=\fontsize{5.1}{5.6}\selectfont\bfseries, text=c1E293B] at (24.40,29.50) {EEG Windows};
+  \node[inner sep=0pt, anchor=south west] at (17.50,17.00) {\includegraphics[width=13.80mm,height=10.80mm]{diagram_assets/eeg_5win_trace.png}};
+  \draw[c94A3B8, line width=0.35pt] (17.50,17.00) rectangle (31.30,27.80);
+  \node[font=\fontsize{4.4}{4.9}\selectfont\bfseries, text=c1E293B] at (18.88,15.45) {$1$};
+  \node[font=\fontsize{4.4}{4.9}\selectfont\bfseries, text=c1E293B] at (21.64,15.45) {$2$};
+  \node[font=\fontsize{4.4}{4.9}\selectfont\bfseries, text=c1E293B] at (24.40,15.45) {$3$};
+  \node[font=\fontsize{4.4}{4.9}\selectfont\bfseries, text=c1E293B] at (27.16,15.45) {$4$};
+  \node[font=\fontsize{4.4}{4.9}\selectfont\bfseries, text=c1E293B] at (29.92,15.45) {$5$};
+  \filldraw[fill=cD8F2E5, draw=c2E856B, line width=0.58pt, line join=round] (35.20,15.20) -- (35.20,30.20) -- (49.00,28.30) -- (49.00,17.10) -- cycle;
+  \node[align=center, font=\fontsize{5.3}{5.8}\selectfont\bfseries, text=c1E293B] at (42.10,24.30) {EEG Enc.};
+  \node[align=center, font=\fontsize{4.7}{5.2}\selectfont, text=c475569] at (42.10,20.60) {$A_q, B_\ell \!\to\! \mathbf{u}$};
+  \drawSnowflake{48.30}{28.50}
+  \node[font=\fontsize{5.2}{5.8}\selectfont\bfseries, text=c1E293B] at (58.90,36.80) {Predicted $\mathbf{U}$};
+  \node[font=\fontsize{4.7}{5.2}\selectfont, text=c475569] at (58.90,34.40) {$5{\times}5$ Cells $\mathbf{u}$};
+  \filldraw[fill=c2563EB, draw=cFFFFFF, line width=0.45pt] (53.00,30.64) rectangle (55.36,33.00);
+  \filldraw[fill=c60A5FA, draw=cFFFFFF, line width=0.45pt] (55.36,30.64) rectangle (57.72,33.00);
+  \filldraw[fill=c93C5FD, draw=cFFFFFF, line width=0.45pt] (57.72,30.64) rectangle (60.08,33.00);
+  \filldraw[fill=cDBEAFE, draw=cFFFFFF, line width=0.45pt] (60.08,30.64) rectangle (62.44,33.00);
+  \filldraw[fill=cEFF6FF, draw=cFFFFFF, line width=0.45pt] (62.44,30.64) rectangle (64.80,33.00);
+  \filldraw[fill=c60A5FA, draw=cFFFFFF, line width=0.45pt] (53.00,28.28) rectangle (55.36,30.64);
+  \filldraw[fill=c2563EB, draw=cFFFFFF, line width=0.45pt] (55.36,28.28) rectangle (57.72,30.64);
+  \filldraw[fill=c2563EB, draw=cFFFFFF, line width=0.45pt] (57.72,28.28) rectangle (60.08,30.64);
+  \filldraw[fill=c93C5FD, draw=cFFFFFF, line width=0.45pt] (60.08,28.28) rectangle (62.44,30.64);
+  \filldraw[fill=cDBEAFE, draw=cFFFFFF, line width=0.45pt] (62.44,28.28) rectangle (64.80,30.64);
+  \filldraw[fill=cDBEAFE, draw=cFFFFFF, line width=0.45pt] (53.00,25.92) rectangle (55.36,28.28);
+  \filldraw[fill=c93C5FD, draw=cFFFFFF, line width=0.45pt] (55.36,25.92) rectangle (57.72,28.28);
+  \filldraw[fill=c2563EB, draw=cFFFFFF, line width=0.45pt] (57.72,25.92) rectangle (60.08,28.28);
+  \filldraw[fill=c2563EB, draw=cFFFFFF, line width=0.45pt] (60.08,25.92) rectangle (62.44,28.28);
+  \filldraw[fill=c60A5FA, draw=cFFFFFF, line width=0.45pt] (62.44,25.92) rectangle (64.80,28.28);
+  \filldraw[fill=cEFF6FF, draw=cFFFFFF, line width=0.45pt] (53.00,23.56) rectangle (55.36,25.92);
+  \filldraw[fill=cDBEAFE, draw=cFFFFFF, line width=0.45pt] (55.36,23.56) rectangle (57.72,25.92);
+  \filldraw[fill=c93C5FD, draw=cFFFFFF, line width=0.45pt] (57.72,23.56) rectangle (60.08,25.92);
+  \filldraw[fill=c60A5FA, draw=cFFFFFF, line width=0.45pt] (60.08,23.56) rectangle (62.44,25.92);
+  \filldraw[fill=c93C5FD, draw=cFFFFFF, line width=0.45pt] (62.44,23.56) rectangle (64.80,25.92);
+  \filldraw[fill=cEFF6FF, draw=cFFFFFF, line width=0.45pt] (53.00,21.20) rectangle (55.36,23.56);
+  \filldraw[fill=cEFF6FF, draw=cFFFFFF, line width=0.45pt] (55.36,21.20) rectangle (57.72,23.56);
+  \filldraw[fill=cDBEAFE, draw=cFFFFFF, line width=0.45pt] (57.72,21.20) rectangle (60.08,23.56);
+  \filldraw[fill=c93C5FD, draw=cFFFFFF, line width=0.45pt] (60.08,21.20) rectangle (62.44,23.56);
+  \filldraw[fill=c93C5FD, draw=cFFFFFF, line width=0.45pt] (62.44,21.20) rectangle (64.80,23.56);
+  \draw[c1D4ED8, line width=0.65pt, rounded corners=0.5mm] (53.00,21.20) rectangle (64.80,33.00);
+  \filldraw[fill=cEDE9FE, draw=c7C69B8, line width=0.56pt, rounded corners=1.3mm] (51.80,4.00) rectangle (66.40,15.40);
+  \node[align=center, font=\fontsize{5.1}{5.6}\selectfont\bfseries, text=c1E293B] at (59.10,11.50) {Posterior $\mathbf{P}^0$};
+  \node[align=center, font=\fontsize{4.6}{5.1}\selectfont, text=c475569] at (59.10,7.80) {$\boldsymbol{\pi},\, \boldsymbol{\Lambda}(\operatorname{sg}(\mathbf{u}))$};
+  \drawSnowflake{65.70}{14.70}
+  \filldraw[fill=cDBEAFE, draw=c2563EB, line width=0.56pt, rounded corners=1.3mm] (68.00,23.10) rectangle (75.40,31.10);
+  \node[align=center, font=\fontsize{5.2}{5.7}\selectfont\bfseries, text=c1E293B] at (71.70,27.10) {$R_\ell$};
+  \drawSnowflake{74.70}{30.40}
+  \filldraw[fill=cFFFFFF, draw=c9B5BA6, line width=0.55pt, rounded corners=1.3mm] (78.60,5.20) rectangle (92.60,35.20);
+  \node[font=\fontsize{5.0}{5.5}\selectfont\bfseries, text=c1E293B] at (85.60,33.10) {Depth $\mathbf{d}$};
+  \filldraw[fill=cF6E9F8, draw=c9B5BA6, line width=0.45pt, rounded corners=1.1mm] (79.70,27.10) rectangle (91.50,30.80);
+  \node[font=\fontsize{5.2}{5.6}\selectfont\bfseries, text=c1E293B] at (85.60,28.95) {$\mathbf{d_1}$};
+  \filldraw[fill=cF6E9F8, draw=c9B5BA6, line width=0.45pt, rounded corners=1.1mm] (79.70,22.45) rectangle (91.50,26.15);
+  \node[font=\fontsize{5.2}{5.6}\selectfont\bfseries, text=c1E293B] at (85.60,24.30) {$\mathbf{d_2}$};
+  \filldraw[fill=cF6E9F8, draw=c9B5BA6, line width=0.45pt, rounded corners=1.1mm] (79.70,17.80) rectangle (91.50,21.50);
+  \node[font=\fontsize{5.2}{5.6}\selectfont\bfseries, text=c1E293B] at (85.60,19.65) {$\mathbf{d_3}$};
+  \filldraw[fill=cF6E9F8, draw=c9B5BA6, line width=0.45pt, rounded corners=1.1mm] (79.70,13.15) rectangle (91.50,16.85);
+  \node[font=\fontsize{5.2}{5.6}\selectfont\bfseries, text=c1E293B] at (85.60,15.00) {$\mathbf{d_4}$};
+  \filldraw[fill=cF6E9F8, draw=c9B5BA6, line width=0.45pt, rounded corners=1.1mm] (79.70,8.50) rectangle (91.50,12.20);
+  \node[font=\fontsize{5.2}{5.6}\selectfont\bfseries, text=c1E293B] at (85.60,10.35) {$\mathbf{d_5}$};
+  \filldraw[fill=cE6EEFA, draw=c4368A3, line width=0.56pt, rounded corners=1.3mm] (97.60,5.60) rectangle (113.60,17.60);
+  \node[align=center, font=\fontsize{5.1}{5.6}\selectfont\bfseries, text=c1E293B] at (105.60,13.40) {EEG Cond.\ $\mathbf{z}^b$};
+  \node[align=center, font=\fontsize{4.6}{5.1}\selectfont, text=c475569] at (105.60,9.70) {$1024$-D};
+  \drawSnowflake{112.90}{16.90}
+  \node[inner sep=0.35mm, fill=cFFFFFF, draw=c64748B, line width=0.45pt, rounded corners=0.5mm] at (102.70,32.90) {\includegraphics[width=7.80mm,height=7.80mm]{diagram_assets/latent_noise.png}};
+  \node[font=\fontsize{4.9}{5.4}\selectfont\bfseries, text=c1E293B] at (102.70,26.90) {Noise $\boldsymbol{\epsilon}$};
+  \filldraw[fill=cFBF0D9, draw=cB88628, line width=0.58pt, line join=round] (110.60,23.50) -- (110.60,35.90) -- (122.80,37.80) -- (122.80,21.60) -- cycle;
+  \node[align=center, font=\fontsize{5.3}{5.8}\selectfont\bfseries, text=c1E293B] at (116.70,31.30) {SDXL-Turbo};
+  \node[align=center, font=\fontsize{4.7}{5.2}\selectfont, text=c475569] at (116.70,27.60) {HIVE + IP};
+  \drawSnowflake{122.10}{37.30}
+  \node[inner sep=0.32mm, fill=cFFFFFF, draw=c94A3B8, line width=0.32pt, rounded corners=0.4mm] at (129.60,30.30) {\includegraphics[width=7.00mm,height=7.00mm]{assets/037_tsg_eeg_g63_main.png}};
+  \node[inner sep=0.32mm, fill=cFFFFFF, draw=c94A3B8, line width=0.32pt, rounded corners=0.4mm] at (130.00,29.90) {\includegraphics[width=7.00mm,height=7.00mm]{assets/038_tsg_eeg_g63_main.png}};
+  \node[inner sep=0.38mm, fill=cFFFFFF, draw=cDC2626, line width=0.62pt, rounded corners=0.45mm] at (130.72,29.18) {\includegraphics[width=7.00mm,height=7.00mm]{assets/100_tsg_eeg_g63_main.png}};
+  \node[font=\fontsize{5.1}{5.6}\selectfont\bfseries, text=c1E293B] at (130.40,23.25) {Recon.\ $\widehat{\mathbf{I}}$};
+  \draw[->, c334155, line width=0.66pt, rounded corners=0.8mm] (13.80,22.70) -- (16.60,22.70);
+  \draw[->, c334155, line width=0.66pt, rounded corners=0.8mm] (32.20,22.70) -- (35.20,22.70);
+  \draw[->, c1D4ED8, line width=0.66pt, rounded corners=0.8mm] (49.00,26.20) -- (53.00,26.20);
+  \draw[->, c1D4ED8, line width=0.66pt, rounded corners=0.8mm] (58.90,21.20) -- (58.90,15.40);
+  \draw[->, c1D4ED8, line width=0.66pt, rounded corners=0.8mm] (64.80,27.10) -- (68.00,27.10);
+  \draw[->, c334155, line width=0.66pt, rounded corners=0.8mm] (75.40,27.10) -- (78.60,27.10);
+  \draw[->, c6D28D9, line width=0.66pt, rounded corners=0.8mm] (66.40,9.70) -- (78.60,9.70);
+  \draw[->, c334155, line width=0.66pt, rounded corners=0.8mm] (92.60,11.60) -- (97.60,11.60);
+  \draw[->, c334155, line width=0.66pt, rounded corners=0.8mm] (113.60,11.60) -- (116.70,11.60) -- (116.70,22.60);
+  \draw[->, c334155, line width=0.66pt, rounded corners=0.8mm] (107.20,31.60) -- (110.60,31.60);
+  \draw[->, c334155, line width=0.66pt, rounded corners=0.8mm] (122.80,29.70) -- (126.00,29.70);
+\end{tikzpicture}
+\end{document}

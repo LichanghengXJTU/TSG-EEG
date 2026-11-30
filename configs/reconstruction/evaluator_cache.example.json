@@ -1,0 +1,6 @@
+{
+  "torch_checkpoints": "${ASSET_ROOT}/evaluation/torch-checkpoints",
+  "clip_checkpoint": "${ASSET_ROOT}/evaluation/clip.pt",
+  "swav_checkpoint": "${ASSET_ROOT}/evaluation/swav.pth",
+  "swav_repo": "${SOURCE_ROOT}/swav"
+}

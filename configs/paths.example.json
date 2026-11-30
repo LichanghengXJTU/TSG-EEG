@@ -1,0 +1,6 @@
+{
+  "DATA_ROOT": "../external/data",
+  "ASSET_ROOT": "../external/assets",
+  "SOURCE_ROOT": "../external/sources",
+  "OUTPUT_ROOT": "../outputs"
+}

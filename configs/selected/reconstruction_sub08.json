@@ -1,0 +1,1907 @@
+{
+  "schema": "tsg-reconstruction-selected-1",
+  "protocol_sha256": "af6a95f3bbc8ed598493c6556f18df2b1ecaa41446fff2becdd9a025eb3877a6",
+  "selection_unit": "two development seeds; complete 165-image panels; two diffusion repeats",
+  "selections": {
+    "sub-08/tsg_eeg_g63_control": {
+      "candidate_count": 48,
+      "candidates": [
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 1,
+          "mrr": 0.037946343572915944,
+          "top1": 0.006060606060606061
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 2,
+          "mrr": 0.05909031406461935,
+          "top1": 0.012121212121212121
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 5,
+          "mrr": 0.07223930785866167,
+          "top1": 0.0196969696969697
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 10,
+          "mrr": 0.09856103692366663,
+          "top1": 0.03636363636363636
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 20,
+          "mrr": 0.1471357988385465,
+          "top1": 0.07424242424242425
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 40,
+          "mrr": 0.14813971141125945,
+          "top1": 0.07727272727272727
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 60,
+          "mrr": 0.15175655168698873,
+          "top1": 0.07424242424242423
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 80,
+          "mrr": 0.14663513280071455,
+          "top1": 0.06363636363636363
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 1,
+          "mrr": 0.0644953627206377,
+          "top1": 0.024242424242424242
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 2,
+          "mrr": 0.06027318399265516,
+          "top1": 0.015151515151515152
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 5,
+          "mrr": 0.08229308816064233,
+          "top1": 0.022727272727272728
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 10,
+          "mrr": 0.1229312797614057,
+          "top1": 0.05454545454545454
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 20,
+          "mrr": 0.15913021094474183,
+          "top1": 0.08030303030303029
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 40,
+          "mrr": 0.15600135696200845,
+          "top1": 0.0712121212121212
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 60,
+          "mrr": 0.161523164234313,
+          "top1": 0.0787878787878788
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 80,
+          "mrr": 0.17407660912405576,
+          "top1": 0.09393939393939393
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 1,
+          "mrr": 0.05120872701520191,
+          "top1": 0.012121212121212121
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 2,
+          "mrr": 0.06361344641702198,
+          "top1": 0.02121212121212121
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 5,
+          "mrr": 0.08909052525395098,
+          "top1": 0.025757575757575757
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 10,
+          "mrr": 0.13426983853607272,
+          "top1": 0.06363636363636363
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 20,
+          "mrr": 0.1721984234616127,
+          "top1": 0.08939393939393939
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 40,
+          "mrr": 0.1664765769448887,
+          "top1": 0.08484848484848484
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 60,
+          "mrr": 0.16303792972049014,
+          "top1": 0.07878787878787878
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 80,
+          "mrr": 0.16574417788418294,
+          "top1": 0.08939393939393939
+        }
+      ],
+      "config_id": "c1",
+      "selected_epoch": 80,
+      "dev_seeds": [
+        2023,
+        2024
+      ],
+      "score": {
+        "mrr": 0.17407660912405576,
+        "top1": 0.09393939393939393
+      },
+      "selection_order": [
+        "Top1 descending",
+        "MRR descending",
+        "earlier epoch",
+        "config order"
+      ],
+      "round_digits": 12
+    },
+    "sub-08/tsg_eeg_g63_main": {
+      "candidate_count": 48,
+      "candidates": [
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 1,
+          "mrr": 0.04627306202563567,
+          "top1": 0.010606060606060607
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 2,
+          "mrr": 0.057639302259113775,
+          "top1": 0.013636363636363636
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 5,
+          "mrr": 0.09429714558637459,
+          "top1": 0.031818181818181815
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 10,
+          "mrr": 0.1292256962897216,
+          "top1": 0.06060606060606061
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 20,
+          "mrr": 0.14733726569224154,
+          "top1": 0.07575757575757576
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 40,
+          "mrr": 0.16061153723415894,
+          "top1": 0.07272727272727272
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 60,
+          "mrr": 0.1720846021960678,
+          "top1": 0.08636363636363636
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 80,
+          "mrr": 0.17474101604074482,
+          "top1": 0.08636363636363636
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 1,
+          "mrr": 0.05936461244201602,
+          "top1": 0.01818181818181818
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 2,
+          "mrr": 0.05696807975827092,
+          "top1": 0.010606060606060607
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 5,
+          "mrr": 0.08500775623616402,
+          "top1": 0.021212121212121213
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 10,
+          "mrr": 0.12816486550262715,
+          "top1": 0.05909090909090909
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 20,
+          "mrr": 0.1564926710737271,
+          "top1": 0.08484848484848485
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 40,
+          "mrr": 0.17639414201768094,
+          "top1": 0.1
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 60,
+          "mrr": 0.17441589122516774,
+          "top1": 0.09242424242424242
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 80,
+          "mrr": 0.18128892167985905,
+          "top1": 0.1
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 1,
+          "mrr": 0.03538218143445344,
+          "top1": 0.006060606060606061
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 2,
+          "mrr": 0.04397993775776422,
+          "top1": 0.007575757575757576
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 5,
+          "mrr": 0.07548774253241355,
+          "top1": 0.01818181818181818
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 10,
+          "mrr": 0.11808535172228864,
+          "top1": 0.04090909090909091
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 20,
+          "mrr": 0.18273934658451324,
+          "top1": 0.10454545454545455
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 40,
+          "mrr": 0.20770240987490696,
+          "top1": 0.12575757575757573
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 60,
+          "mrr": 0.2101408734229115,
+          "top1": 0.12424242424242425
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 80,
+          "mrr": 0.21669279782436388,
+          "top1": 0.12878787878787878
+        }
+      ],
+      "config_id": "c2",
+      "selected_epoch": 80,
+      "dev_seeds": [
+        2023,
+        2024
+      ],
+      "score": {
+        "mrr": 0.21669279782436388,
+        "top1": 0.12878787878787878
+      },
+      "selection_order": [
+        "Top1 descending",
+        "MRR descending",
+        "earlier epoch",
+        "config order"
+      ],
+      "round_digits": 12
+    },
+    "sub-08/hive_h14_g17": {
+      "candidate_count": 48,
+      "candidates": [
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 1,
+          "mrr": 0.06616362867297859,
+          "top1": 0.02727272727272727
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 2,
+          "mrr": 0.07459528439817775,
+          "top1": 0.022727272727272728
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 5,
+          "mrr": 0.11027953124855432,
+          "top1": 0.03636363636363636
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 10,
+          "mrr": 0.1248281919537615,
+          "top1": 0.05454545454545455
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 20,
+          "mrr": 0.16019848777356183,
+          "top1": 0.08939393939393939
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 40,
+          "mrr": 0.15624428633504167,
+          "top1": 0.0787878787878788
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 60,
+          "mrr": 0.1484322440886462,
+          "top1": 0.07727272727272727
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 80,
+          "mrr": 0.1535112173549951,
+          "top1": 0.08030303030303029
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 1,
+          "mrr": 0.06759628820401335,
+          "top1": 0.0196969696969697
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 2,
+          "mrr": 0.0901169874647779,
+          "top1": 0.028787878787878786
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 5,
+          "mrr": 0.12202954935608663,
+          "top1": 0.053030303030303025
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 10,
+          "mrr": 0.1516443103954424,
+          "top1": 0.0803030303030303
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 20,
+          "mrr": 0.1592459391449848,
+          "top1": 0.0787878787878788
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 40,
+          "mrr": 0.14483395013282177,
+          "top1": 0.06818181818181818
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 60,
+          "mrr": 0.13433470133307174,
+          "top1": 0.05909090909090909
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 80,
+          "mrr": 0.1257711329515277,
+          "top1": 0.05
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 1,
+          "mrr": 0.07223841660971361,
+          "top1": 0.0196969696969697
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 2,
+          "mrr": 0.10575580259813089,
+          "top1": 0.03636363636363636
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 5,
+          "mrr": 0.14650019366569933,
+          "top1": 0.06060606060606061
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 10,
+          "mrr": 0.16180228792800122,
+          "top1": 0.08333333333333334
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 20,
+          "mrr": 0.14670239195666507,
+          "top1": 0.07121212121212121
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 40,
+          "mrr": 0.12440928360022989,
+          "top1": 0.049999999999999996
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 60,
+          "mrr": 0.11096634922535237,
+          "top1": 0.04242424242424242
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 80,
+          "mrr": 0.1164393239980311,
+          "top1": 0.04696969696969697
+        }
+      ],
+      "config_id": "c0",
+      "selected_epoch": 20,
+      "dev_seeds": [
+        2023,
+        2024
+      ],
+      "score": {
+        "mrr": 0.16019848777356183,
+        "top1": 0.08939393939393939
+      },
+      "selection_order": [
+        "Top1 descending",
+        "MRR descending",
+        "earlier epoch",
+        "config order"
+      ],
+      "round_digits": 12
+    },
+    "sub-08/hive_h14_g63": {
+      "candidate_count": 48,
+      "candidates": [
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 1,
+          "mrr": 0.04053459992890508,
+          "top1": 0.004545454545454545
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 2,
+          "mrr": 0.07012485786827882,
+          "top1": 0.0196969696969697
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 5,
+          "mrr": 0.09301458748833442,
+          "top1": 0.030303030303030304
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 10,
+          "mrr": 0.12508600439303014,
+          "top1": 0.05909090909090909
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 20,
+          "mrr": 0.11299291764914864,
+          "top1": 0.04393939393939394
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 40,
+          "mrr": 0.09450912241536716,
+          "top1": 0.03333333333333333
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 60,
+          "mrr": 0.08527311607362328,
+          "top1": 0.024242424242424242
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 80,
+          "mrr": 0.09259521372902735,
+          "top1": 0.03484848484848485
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 1,
+          "mrr": 0.057302813957795545,
+          "top1": 0.012121212121212121
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 2,
+          "mrr": 0.08352569059111134,
+          "top1": 0.028787878787878786
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 5,
+          "mrr": 0.11998681916759922,
+          "top1": 0.048484848484848485
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 10,
+          "mrr": 0.12357322342407905,
+          "top1": 0.05757575757575757
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 20,
+          "mrr": 0.0936804790365108,
+          "top1": 0.030303030303030304
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 40,
+          "mrr": 0.08712154363445447,
+          "top1": 0.03787878787878788
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 60,
+          "mrr": 0.0792851410936081,
+          "top1": 0.025757575757575757
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 80,
+          "mrr": 0.08184348571361444,
+          "top1": 0.02727272727272727
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 1,
+          "mrr": 0.07156233536310366,
+          "top1": 0.022727272727272728
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 2,
+          "mrr": 0.0902869235243158,
+          "top1": 0.027272727272727275
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 5,
+          "mrr": 0.13475957215922119,
+          "top1": 0.06060606060606061
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 10,
+          "mrr": 0.10496029929232602,
+          "top1": 0.0393939393939394
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 20,
+          "mrr": 0.09297130669343118,
+          "top1": 0.03636363636363636
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 40,
+          "mrr": 0.08323495758611774,
+          "top1": 0.027272727272727275
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 60,
+          "mrr": 0.08405306012981595,
+          "top1": 0.03333333333333333
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 80,
+          "mrr": 0.08563499303126362,
+          "top1": 0.03636363636363636
+        }
+      ],
+      "config_id": "c2",
+      "selected_epoch": 5,
+      "dev_seeds": [
+        2023,
+        2024
+      ],
+      "score": {
+        "mrr": 0.13475957215922119,
+        "top1": 0.06060606060606061
+      },
+      "selection_order": [
+        "Top1 descending",
+        "MRR descending",
+        "earlier epoch",
+        "config order"
+      ],
+      "round_digits": 12
+    },
+    "sub-08/hive_rn50_g17": {
+      "candidate_count": 48,
+      "candidates": [
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 1,
+          "mrr": 0.06168464706706346,
+          "top1": 0.016666666666666666
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 2,
+          "mrr": 0.08327259276925,
+          "top1": 0.03333333333333333
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 5,
+          "mrr": 0.11688598952886607,
+          "top1": 0.04696969696969697
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 10,
+          "mrr": 0.12949446021440847,
+          "top1": 0.05
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 20,
+          "mrr": 0.15890876566937287,
+          "top1": 0.08030303030303029
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 40,
+          "mrr": 0.15170239482378256,
+          "top1": 0.07878787878787878
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 60,
+          "mrr": 0.14730803548142465,
+          "top1": 0.08181818181818182
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 80,
+          "mrr": 0.14459935556042103,
+          "top1": 0.0712121212121212
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 1,
+          "mrr": 0.07733986115140339,
+          "top1": 0.027272727272727275
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 2,
+          "mrr": 0.09968220464801279,
+          "top1": 0.030303030303030304
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 5,
+          "mrr": 0.12917179545423585,
+          "top1": 0.048484848484848485
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 10,
+          "mrr": 0.15956937117505093,
+          "top1": 0.08030303030303029
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 20,
+          "mrr": 0.1565681562745218,
+          "top1": 0.08939393939393939
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 40,
+          "mrr": 0.14284713085816675,
+          "top1": 0.07121212121212121
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 60,
+          "mrr": 0.13729958972644424,
+          "top1": 0.06818181818181818
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 80,
+          "mrr": 0.13979012049798856,
+          "top1": 0.07575757575757576
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 1,
+          "mrr": 0.08796357366875632,
+          "top1": 0.03333333333333333
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 2,
+          "mrr": 0.10859104601149941,
+          "top1": 0.0393939393939394
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 5,
+          "mrr": 0.1577816969449749,
+          "top1": 0.07424242424242425
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 10,
+          "mrr": 0.15717865402584177,
+          "top1": 0.08030303030303029
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 20,
+          "mrr": 0.1416524213386553,
+          "top1": 0.07121212121212121
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 40,
+          "mrr": 0.1327978801134468,
+          "top1": 0.06666666666666667
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 60,
+          "mrr": 0.13093273519868937,
+          "top1": 0.06818181818181818
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 80,
+          "mrr": 0.12897487047826775,
+          "top1": 0.06363636363636363
+        }
+      ],
+      "config_id": "c1",
+      "selected_epoch": 20,
+      "dev_seeds": [
+        2023,
+        2024
+      ],
+      "score": {
+        "mrr": 0.1565681562745218,
+        "top1": 0.08939393939393939
+      },
+      "selection_order": [
+        "Top1 descending",
+        "MRR descending",
+        "earlier epoch",
+        "config order"
+      ],
+      "round_digits": 12
+    },
+    "sub-08/hive_rn50_g63": {
+      "candidate_count": 48,
+      "candidates": [
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 1,
+          "mrr": 0.04387942848904442,
+          "top1": 0.004545454545454545
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 2,
+          "mrr": 0.07638488354766408,
+          "top1": 0.02424242424242424
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 5,
+          "mrr": 0.10448826870203907,
+          "top1": 0.03333333333333333
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 10,
+          "mrr": 0.13017571241087902,
+          "top1": 0.05454545454545454
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 20,
+          "mrr": 0.11521938167929295,
+          "top1": 0.045454545454545456
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 40,
+          "mrr": 0.11171305858093392,
+          "top1": 0.05606060606060606
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 60,
+          "mrr": 0.10952880636520797,
+          "top1": 0.05454545454545455
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 80,
+          "mrr": 0.10517265089180489,
+          "top1": 0.051515151515151514
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 1,
+          "mrr": 0.057408377958843584,
+          "top1": 0.012121212121212121
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 2,
+          "mrr": 0.08410116053634295,
+          "top1": 0.027272727272727275
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 5,
+          "mrr": 0.13033557959111675,
+          "top1": 0.051515151515151514
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 10,
+          "mrr": 0.13495848693618712,
+          "top1": 0.06666666666666667
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 20,
+          "mrr": 0.1130916640155298,
+          "top1": 0.051515151515151514
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 40,
+          "mrr": 0.10710617450174702,
+          "top1": 0.05454545454545455
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 60,
+          "mrr": 0.10123236950180031,
+          "top1": 0.051515151515151514
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 80,
+          "mrr": 0.09778386786860405,
+          "top1": 0.045454545454545456
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 1,
+          "mrr": 0.0755441689625815,
+          "top1": 0.022727272727272728
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 2,
+          "mrr": 0.10654387167839523,
+          "top1": 0.04090909090909091
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 5,
+          "mrr": 0.1419305031629821,
+          "top1": 0.06666666666666667
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 10,
+          "mrr": 0.1299643836426311,
+          "top1": 0.05909090909090909
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 20,
+          "mrr": 0.10877625952784156,
+          "top1": 0.045454545454545456
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 40,
+          "mrr": 0.10368377128656674,
+          "top1": 0.04393939393939394
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 60,
+          "mrr": 0.09877849541016089,
+          "top1": 0.03636363636363636
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 80,
+          "mrr": 0.10488351775790798,
+          "top1": 0.048484848484848485
+        }
+      ],
+      "config_id": "c2",
+      "selected_epoch": 5,
+      "dev_seeds": [
+        2023,
+        2024
+      ],
+      "score": {
+        "mrr": 0.1419305031629821,
+        "top1": 0.06666666666666667
+      },
+      "selection_order": [
+        "Top1 descending",
+        "MRR descending",
+        "earlier epoch",
+        "config order"
+      ],
+      "round_digits": 12
+    },
+    "sub-08/vieeg_paper_g63_control": {
+      "candidate_count": 48,
+      "candidates": [
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 1,
+          "mrr": 0.04545751089780327,
+          "top1": 0.007575757575757576
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 2,
+          "mrr": 0.06662899871478317,
+          "top1": 0.013636363636363636
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 5,
+          "mrr": 0.1139642834306807,
+          "top1": 0.0393939393939394
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 10,
+          "mrr": 0.1307240361920436,
+          "top1": 0.05303030303030303
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 20,
+          "mrr": 0.14546869036757687,
+          "top1": 0.0712121212121212
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 40,
+          "mrr": 0.15912722208193422,
+          "top1": 0.07424242424242425
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 60,
+          "mrr": 0.1576155824033388,
+          "top1": 0.07424242424242423
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 80,
+          "mrr": 0.16543159752860692,
+          "top1": 0.0893939393939394
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 1,
+          "mrr": 0.05988513152792055,
+          "top1": 0.013636363636363637
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 2,
+          "mrr": 0.08839687008385835,
+          "top1": 0.025757575757575757
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 5,
+          "mrr": 0.12026032121203703,
+          "top1": 0.04393939393939394
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 10,
+          "mrr": 0.14009483919522753,
+          "top1": 0.05909090909090908
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 20,
+          "mrr": 0.1611896512740767,
+          "top1": 0.08181818181818182
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 40,
+          "mrr": 0.16918328786429832,
+          "top1": 0.08484848484848484
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 60,
+          "mrr": 0.16272507657250412,
+          "top1": 0.07272727272727272
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 80,
+          "mrr": 0.16543849809809597,
+          "top1": 0.08030303030303029
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 1,
+          "mrr": 0.07296720837865052,
+          "top1": 0.01818181818181818
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 2,
+          "mrr": 0.09736292783530784,
+          "top1": 0.03484848484848485
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 5,
+          "mrr": 0.1378248552141319,
+          "top1": 0.06363636363636363
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 10,
+          "mrr": 0.16389943389173994,
+          "top1": 0.08636363636363636
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 20,
+          "mrr": 0.16268321766756597,
+          "top1": 0.08636363636363636
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 40,
+          "mrr": 0.16243435861380223,
+          "top1": 0.06818181818181818
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 60,
+          "mrr": 0.151602201398231,
+          "top1": 0.07121212121212121
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 80,
+          "mrr": 0.15915815013265644,
+          "top1": 0.08333333333333334
+        }
+      ],
+      "config_id": "c0",
+      "selected_epoch": 80,
+      "dev_seeds": [
+        2023,
+        2024
+      ],
+      "score": {
+        "mrr": 0.16543159752860692,
+        "top1": 0.0893939393939394
+      },
+      "selection_order": [
+        "Top1 descending",
+        "MRR descending",
+        "earlier epoch",
+        "config order"
+      ],
+      "round_digits": 12
+    },
+    "sub-08/vieeg_paper_g63_main": {
+      "candidate_count": 48,
+      "candidates": [
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 1,
+          "mrr": 0.07517817317738959,
+          "top1": 0.025757575757575757
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 2,
+          "mrr": 0.10455989257507817,
+          "top1": 0.04090909090909091
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 5,
+          "mrr": 0.1558487039428143,
+          "top1": 0.06666666666666667
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 10,
+          "mrr": 0.16132162947210005,
+          "top1": 0.07575757575757576
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 20,
+          "mrr": 0.17681655240357855,
+          "top1": 0.08484848484848485
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 40,
+          "mrr": 0.17763385083662764,
+          "top1": 0.09242424242424242
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 60,
+          "mrr": 0.17040835506759505,
+          "top1": 0.07575757575757576
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 80,
+          "mrr": 0.17031463512977263,
+          "top1": 0.0803030303030303
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 1,
+          "mrr": 0.07922441787995835,
+          "top1": 0.024242424242424246
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 2,
+          "mrr": 0.10761957127892069,
+          "top1": 0.0393939393939394
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 5,
+          "mrr": 0.15629441418676412,
+          "top1": 0.06666666666666667
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 10,
+          "mrr": 0.16924402520248735,
+          "top1": 0.06818181818181818
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 20,
+          "mrr": 0.16387113433101086,
+          "top1": 0.08030303030303029
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 40,
+          "mrr": 0.1589938421534186,
+          "top1": 0.07575757575757575
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 60,
+          "mrr": 0.16315755087911618,
+          "top1": 0.08787878787878788
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 80,
+          "mrr": 0.16382960539444658,
+          "top1": 0.08939393939393939
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 1,
+          "mrr": 0.09001993772911296,
+          "top1": 0.027272727272727275
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 2,
+          "mrr": 0.12444653593752343,
+          "top1": 0.05606060606060606
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 5,
+          "mrr": 0.17217439479746086,
+          "top1": 0.0787878787878788
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 10,
+          "mrr": 0.16900177168764827,
+          "top1": 0.08787878787878788
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 20,
+          "mrr": 0.15988010742805658,
+          "top1": 0.07575757575757576
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 40,
+          "mrr": 0.14426081914724065,
+          "top1": 0.06363636363636363
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 60,
+          "mrr": 0.13998187388144906,
+          "top1": 0.06363636363636363
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 80,
+          "mrr": 0.13845756857043542,
+          "top1": 0.05454545454545455
+        }
+      ],
+      "config_id": "c0",
+      "selected_epoch": 40,
+      "dev_seeds": [
+        2023,
+        2024
+      ],
+      "score": {
+        "mrr": 0.17763385083662764,
+        "top1": 0.09242424242424242
+      },
+      "selection_order": [
+        "Top1 descending",
+        "MRR descending",
+        "earlier epoch",
+        "config order"
+      ],
+      "round_digits": 12
+    },
+    "sub-08/vieeg_release_g63_control": {
+      "candidate_count": 48,
+      "candidates": [
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 1,
+          "mrr": 0.04294076192299026,
+          "top1": 0.010606060606060605
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 2,
+          "mrr": 0.06515171723733096,
+          "top1": 0.013636363636363636
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 5,
+          "mrr": 0.11997689444316578,
+          "top1": 0.053030303030303025
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 10,
+          "mrr": 0.1485581935871823,
+          "top1": 0.07121212121212121
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 20,
+          "mrr": 0.16898698517883654,
+          "top1": 0.09242424242424244
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 40,
+          "mrr": 0.17686950516668853,
+          "top1": 0.09242424242424242
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 60,
+          "mrr": 0.17546734702175185,
+          "top1": 0.08939393939393939
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 80,
+          "mrr": 0.1790646924596393,
+          "top1": 0.09696969696969697
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 1,
+          "mrr": 0.05648038157665695,
+          "top1": 0.016666666666666666
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 2,
+          "mrr": 0.08796501025808767,
+          "top1": 0.028787878787878786
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 5,
+          "mrr": 0.13990609185567188,
+          "top1": 0.06666666666666667
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 10,
+          "mrr": 0.16844696091177624,
+          "top1": 0.09242424242424242
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 20,
+          "mrr": 0.1776846851001915,
+          "top1": 0.09696969696969697
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 40,
+          "mrr": 0.1865822996887903,
+          "top1": 0.09999999999999999
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 60,
+          "mrr": 0.1777229961575081,
+          "top1": 0.09848484848484848
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 80,
+          "mrr": 0.17706880073589276,
+          "top1": 0.09393939393939393
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 1,
+          "mrr": 0.07406031380359797,
+          "top1": 0.025757575757575757
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 2,
+          "mrr": 0.10294443042271553,
+          "top1": 0.0393939393939394
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 5,
+          "mrr": 0.14491408251064364,
+          "top1": 0.07121212121212121
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 10,
+          "mrr": 0.17348142522050364,
+          "top1": 0.09393939393939393
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 20,
+          "mrr": 0.16962836467364295,
+          "top1": 0.08636363636363636
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 40,
+          "mrr": 0.17599169800126108,
+          "top1": 0.09242424242424242
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 60,
+          "mrr": 0.17265101269904654,
+          "top1": 0.08787878787878789
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 80,
+          "mrr": 0.1606437454938809,
+          "top1": 0.0696969696969697
+        }
+      ],
+      "config_id": "c1",
+      "selected_epoch": 40,
+      "dev_seeds": [
+        2023,
+        2024
+      ],
+      "score": {
+        "mrr": 0.1865822996887903,
+        "top1": 0.09999999999999999
+      },
+      "selection_order": [
+        "Top1 descending",
+        "MRR descending",
+        "earlier epoch",
+        "config order"
+      ],
+      "round_digits": 12
+    },
+    "sub-08/vieeg_release_g63_main": {
+      "candidate_count": 48,
+      "candidates": [
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 1,
+          "mrr": 0.032087619585951174,
+          "top1": 0.006060606060606061
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 2,
+          "mrr": 0.05550884410750859,
+          "top1": 0.012121212121212121
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 5,
+          "mrr": 0.08247085077624416,
+          "top1": 0.024242424242424242
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 10,
+          "mrr": 0.10650579474910134,
+          "top1": 0.04393939393939394
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 20,
+          "mrr": 0.11665300611862123,
+          "top1": 0.04242424242424243
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 40,
+          "mrr": 0.16175843548380153,
+          "top1": 0.08787878787878789
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 60,
+          "mrr": 0.16570733735197712,
+          "top1": 0.08333333333333333
+        },
+        {
+          "config_id": "c0",
+          "config_index": 0,
+          "epoch": 80,
+          "mrr": 0.1591268864473063,
+          "top1": 0.07727272727272727
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 1,
+          "mrr": 0.04156539372910317,
+          "top1": 0.00909090909090909
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 2,
+          "mrr": 0.062191428398845845,
+          "top1": 0.016666666666666666
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 5,
+          "mrr": 0.10220832511597461,
+          "top1": 0.03787878787878787
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 10,
+          "mrr": 0.12492906974224538,
+          "top1": 0.05
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 20,
+          "mrr": 0.16673121534146063,
+          "top1": 0.08939393939393939
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 40,
+          "mrr": 0.17543170337890102,
+          "top1": 0.09090909090909091
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 60,
+          "mrr": 0.1847986724185547,
+          "top1": 0.09393939393939393
+        },
+        {
+          "config_id": "c1",
+          "config_index": 1,
+          "epoch": 80,
+          "mrr": 0.1762997128292515,
+          "top1": 0.09090909090909091
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 1,
+          "mrr": 0.06585911367525665,
+          "top1": 0.02121212121212121
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 2,
+          "mrr": 0.07487067271431093,
+          "top1": 0.024242424242424242
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 5,
+          "mrr": 0.11000275756409386,
+          "top1": 0.03333333333333333
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 10,
+          "mrr": 0.146850445023611,
+          "top1": 0.06515151515151515
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 20,
+          "mrr": 0.17079294477919685,
+          "top1": 0.09090909090909091
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 40,
+          "mrr": 0.18744113409529484,
+          "top1": 0.09696969696969697
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 60,
+          "mrr": 0.19016321831434377,
+          "top1": 0.09696969696969697
+        },
+        {
+          "config_id": "c2",
+          "config_index": 2,
+          "epoch": 80,
+          "mrr": 0.19182006895016004,
+          "top1": 0.09545454545454546
+        }
+      ],
+      "config_id": "c2",
+      "selected_epoch": 60,
+      "dev_seeds": [
+        2023,
+        2024
+      ],
+      "score": {
+        "mrr": 0.19016321831434377,
+        "top1": 0.09696969696969697
+      },
+      "selection_order": [
+        "Top1 descending",
+        "MRR descending",
+        "earlier epoch",
+        "config order"
+      ],
+      "round_digits": 12
+    }
+  }
+}

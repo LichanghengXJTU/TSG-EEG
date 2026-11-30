@@ -1,0 +1,12 @@
+{
+  "paths_file": "../paths.example.json",
+  "benchmark_root": "${DATA_ROOT}/canonical",
+  "visual_base_root": "${DATA_ROOT}/visual/tsg_eeg-five-depth",
+  "visual_root": "${DATA_ROOT}/visual/tsg_eeg-grids",
+  "checkpoint": "${ASSET_ROOT}/models/clip-h14/visual.pt",
+  "device": "cuda",
+  "batch_size": 32,
+  "grid_sizes": [
+    5
+  ]
+}

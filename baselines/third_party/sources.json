@@ -1,0 +1,58 @@
+{
+  "schema": "tsgeeg-sources-1",
+  "sources": {
+    "hive": {
+      "revision": "f06db69fcc4a029439e369c5c3dba6099e57560e",
+      "files": {
+        "main/__init__.py": "437a7e336c22984467a4532effe148e6a318d12b74ac016bfc13bf6a6f9f68f2",
+        "main/atm/Embed.py": "f1e69ce11f77e10980afcfd02d1f19f54e833bd284d6e296b34d15fc40ee9ba7",
+        "main/atm/SelfAttention_Family.py": "f7286de2923711d1b15eea4156ec0fd081af7042be0972fc86d1768f587a9f54",
+        "main/atm/Transformer_EncDec.py": "031b26a6ed774442bfb4cf316d4a605f7642cd652a4c2b82f5e3d1fcdc47b098",
+        "main/atm/__init__.py": "437a7e336c22984467a4532effe148e6a318d12b74ac016bfc13bf6a6f9f68f2",
+        "main/atm/atm_s.py": "31fe270ba865ee07e0684465b3c2c463d3061309f387d31571e3b63dd270149e",
+        "main/cache.py": "b935a6c964fc9158b30a32827b57ff8560494b2d560c6962f80732509b653683",
+        "main/layers.py": "560b038708652fac9baa98a1f8f642812eacb7bbb172a56e2c8199ebbdc5b559",
+        "main/models_adapter.py": "b6d6322b7970af91a748dafbe779a8e77a1db489446cd6d607e506c36308760f",
+        "main/models_brain.py": "fc06ed93c1f1f8659605ec561d87e85f91ca72856fe034f4cf8416c2b60b39b1",
+        "main/models_clip.py": "123534e863ef058e2b386547e49829ee7dfb08f36e249f193c819437092e8b66",
+        "main/utils_eval.py": "ea59145cd6027c027185c57bd43a17f622bc6ec5eded585c847f671e972c6f5a"
+      },
+      "url": "https://github.com/ssshamiii/Brain-HIVE.git",
+      "license_file": null,
+      "distribution": "External checkout; source is not bundled"
+    },
+    "vieeg": {
+      "revision": "2365e1b20b8a31ce549a49e24937141ce0c579bf",
+      "files": {
+        "models/ViEEG/ViEEG.py": "c69752552e241af12d68dfcfb98a79972d8539d5296b21a3c7a25c082db86ad4",
+        "models/ViEEG/ViEEG_utils.py": "8a1056a825e87057f8540057cb8a7b1c5063928de44b6885075947dd399fbfef"
+      },
+      "url": "https://github.com/LauMason/ViEEG.git",
+      "license_file": "LICENSE",
+      "distribution": "External checkout; source is not bundled"
+    },
+    "eegit": {
+      "revision": "dc402f9b4d52478842a67ba6adfb119f315f5e0e",
+      "files": {
+        "main.py": "82cff7b9ae9e3623554d71c3a52f29c87057adc2c6d9d089d4ff33e8bcc53e6b",
+        "base/utils.py": "8e008c443d8dc2f3d78a7994a66edca7663c7a01da8288d79689245db514bc93",
+        "base/eeg_backbone.py": "e1f4ba1c753621954badd97fdc46e3f2ca9d48217dc202b3da682d797f53c0de",
+        "base/data_eeg.py": "3b175b15d6262f852a3822d75986f88b8d877a2a4954ea4058903a23ab47d368"
+      },
+      "url": "https://github.com/thebigeagle/EEGiT.git",
+      "license_file": null,
+      "distribution": "External checkout; source is not bundled"
+    },
+    "neurobridge": {
+      "revision": "4f59fbb9597dbc1a0a9276a984f4f4c8b43ae7d6",
+      "files": {
+        "module/loss.py": "fd07827c3bb7bc384ed913cb9d8bd9aa8c7e79da58bda054b85b840956588984",
+        "module/util.py": "8733c4adf31dcce13e7634ff44b1f2959e33bb925d471c69cfec054c529d8462",
+        "train.py": "3c5986974ed3849d3ae027838424193222c984783a65739b55ec6da049f003d7"
+      },
+      "url": "https://github.com/feroooooo/NeuroBridge.git",
+      "license_file": "LICENSE",
+      "distribution": "External checkout; source is not bundled"
+    }
+  }
+}
